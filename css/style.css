@@ -85,14 +85,10 @@ button { font: inherit; cursor: pointer; }
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 2.35rem;
-  height: 2.35rem;
-  border: 1px solid #bfa66c;
-  border-radius: .65rem;
-  color: #e7cd91;
-  font: 1.35rem/1 Georgia, serif;
+  display: block;
+  flex: none;
+  width: 2.65rem;
+  height: 2.65rem;
 }
 
 .site-nav { display: grid; gap: .2rem; margin-top: 2rem; }
@@ -237,7 +233,6 @@ h2 { margin: 2.2rem 0 .95rem; font-size: 1.75rem; }
   color: var(--ink);
 }
 
-.card-arrow { position: absolute; top: .9rem; right: 1rem; color: var(--accent); }
 .card-title { margin-top: .65rem; font-weight: 680; }
 .card-description { margin-top: .12rem; color: var(--muted); font-size: .82rem; }
 .back-link { display: inline-flex; gap: .5rem; padding-block: .65rem; margin-bottom: .8rem; }
@@ -265,5 +260,4 @@ h2 { margin: 2.2rem 0 .95rem; font-size: 1.75rem; }
 
 @media (max-width: 23rem) {
   .section-card { padding: .75rem; }
-  .card-arrow { right: .7rem; }
 }
