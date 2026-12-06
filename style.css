@@ -1,0 +1,269 @@
+:root {
+  color-scheme: light;
+  --background: #f6f3ea;
+  --surface: #fffdf7;
+  --ink: #182e26;
+  --muted: #51635a;
+  --border: #deded0;
+  --accent: #7d602b;
+  --icon-bg: #eaf0e6;
+  --focus: #876221;
+  --side: #102f24;
+  --side-text: #e2ebe3;
+  --side-line: #365145;
+  --side-active: #294b3c;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #111b16;
+  --surface: #19271f;
+  --ink: #f1eee2;
+  --muted: #bfcabe;
+  --border: #34473b;
+  --accent: #d8bd80;
+  --icon-bg: #283d30;
+  --focus: #e1c182;
+  --side: #0d281e;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a { color: inherit; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+
+.skip-link {
+  position: fixed;
+  z-index: 2;
+  top: .75rem;
+  left: .75rem;
+  padding: .65rem 1rem;
+  transform: translateY(-180%);
+  background: var(--surface);
+  border-radius: .4rem;
+}
+
+.skip-link:focus { transform: none; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  padding: 1.85rem 1.1rem 1.1rem;
+  background: var(--side);
+  color: var(--side-text);
+  --focus: #e1c182;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  min-height: 2.75rem;
+  font-family: Georgia, serif;
+  font-size: 1.2rem;
+  color: #fff8e6;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 1px solid #bfa66c;
+  border-radius: .65rem;
+  color: #e7cd91;
+  font: 1.35rem/1 Georgia, serif;
+}
+
+.site-nav { display: grid; gap: .2rem; margin-top: 2rem; }
+
+.site-nav a, .theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .6rem .7rem;
+  min-height: 2.75rem;
+  border-radius: .5rem;
+  font-size: .9rem;
+  text-decoration: none;
+}
+
+.site-nav a:hover, .theme-toggle:hover, .menu-toggle:hover {
+  background: var(--side-active);
+}
+
+.site-nav a[aria-current="page"] {
+  background: var(--side-active);
+  box-shadow: inset 2px 0 #d7ba7d;
+  color: #fff8e6;
+  font-weight: 650;
+}
+
+.nav-divider {
+  border-top: 1px solid var(--side-line);
+  margin: .7rem .6rem;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.25rem;
+  color: #dfc48a;
+  font: 1.25rem/1 "Segoe UI Symbol", system-ui, sans-serif;
+}
+
+.preferences { margin-top: auto; padding-top: 1.15rem; }
+
+.theme-toggle, .menu-toggle {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--side-line);
+}
+
+.theme-toggle { width: 100%; }
+.menu-toggle { display: none; }
+
+.content {
+  width: min(100%, 84rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 4rem);
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  min-height: 13rem;
+  padding: clamp(1.4rem, 4vw, 3.2rem);
+  border: 1px solid #4d6651;
+  border-radius: 1rem;
+  background: linear-gradient(110deg, #143d2e, #225440);
+  color: #fff8e8;
+}
+
+.hero-text { position: relative; width: fit-content; }
+
+.greeting, .eyebrow {
+  width: fit-content;
+  margin: 0 0 .4rem;
+  color: #f1d69d;
+}
+
+.greeting { font: 1.5rem/1.4 Georgia, "Times New Roman", serif; }
+.eyebrow { font-size: .85rem; font-weight: 650; }
+
+h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+h1 { margin: 0; font-size: clamp(2.25rem, 5.2vw, 4.3rem); line-height: 1.06; }
+h2 { margin: 2.2rem 0 .95rem; font-size: 1.75rem; }
+
+/* Nested squares form the eight-point geometric motif. */
+.motif {
+  position: absolute;
+  inset: 50% -1.5rem auto auto;
+  width: 18rem;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  opacity: .32;
+  pointer-events: none;
+}
+
+.motif span,
+.motif span::before,
+.motif span::after {
+  position: absolute;
+  inset: 0;
+}
+
+.motif span:nth-child(2) { inset: 12%; transform: rotate(22.5deg); }
+.motif span:nth-child(3) { inset: 24%; }
+.motif span::before, .motif span::after {
+  content: "";
+  border: 1px solid #dfc78f;
+}
+.motif span::after { transform: rotate(45deg); }
+
+.section-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 8.3rem;
+  height: 100%;
+  padding: .95rem;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.section-card:hover { border-color: var(--accent); }
+
+.section-card .icon {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: .5rem;
+  background: var(--icon-bg);
+  color: var(--ink);
+}
+
+.card-arrow { position: absolute; top: .9rem; right: 1rem; color: var(--accent); }
+.card-title { margin-top: .65rem; font-weight: 680; }
+.card-description { margin-top: .12rem; color: var(--muted); font-size: .82rem; }
+.back-link { display: inline-flex; gap: .5rem; padding-block: .65rem; margin-bottom: .8rem; }
+.section-intro { color: var(--muted); }
+
+@media (max-width: 67rem) {
+  .section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 48rem) {
+  .layout { display: block; }
+  .sidebar { position: static; height: auto; overflow: visible; padding: .65rem 1rem; }
+  .identity { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+  .menu-toggle { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .35rem .75rem; border-radius: .5rem; }
+  .site-nav { margin-top: .8rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nav-divider { grid-column: 1 / -1; margin-block: .25rem; }
+  .preferences { padding-top: .65rem; }
+  .sidebar[data-menu="closed"] .site-nav,
+  .sidebar[data-menu="closed"] .preferences { display: none; }
+  .content { padding: 1.35rem 1rem 2rem; }
+  .hero { min-height: 10rem; }
+  .motif { right: -5.5rem; width: 14rem; opacity: .23; }
+  h2 { margin-top: 1.45rem; }
+}
+
+@media (max-width: 23rem) {
+  .section-card { padding: .75rem; }
+  .card-arrow { right: .7rem; }
+}
