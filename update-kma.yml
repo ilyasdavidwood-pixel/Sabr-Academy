@@ -1,0 +1,31 @@
+name: Update KMA prayer times
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 0,4,12,18 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kma-prayer-times
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read today's official Jamaat times
+        run: python3 scripts/update-kma.py
+      - name: Publish changed timetable data
+        run: |
+          if git diff --quiet -- data/kma-times.json; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/kma-times.json
+          git commit -m "Update KMA prayer times"
+          git push
