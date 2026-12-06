@@ -7,7 +7,9 @@
   <title>My Masjid | Sabr Academy</title>
   <link rel="icon" type="image/png" sizes="192x192" href="../assets/sabr-logo.png">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/my-masjid.css">
   <script src="../js/main.js"></script>
+  <script src="../js/my-masjid.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -39,16 +41,53 @@
       </div>
     </header>
     <main id="main" tabindex="-1">
-      <div class="content">
-        <a class="back-link" href="../index.html"><span aria-hidden="true">←</span> Back to home</a>
-        <header class="hero">
+      <div class="content masjid">
+        <header class="hero masjid-hero">
           <div class="motif" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="hero-text">
-            <p class="eyebrow">Coming soon</p>
-            <h1>My Masjid</h1>
+            <p class="eyebrow">My Masjid</p>
+            <h1>KMA Kettering</h1>
+            <p class="masjid-address">123 Headlands, Kettering, NN15 6AD</p>
+            <div class="masjid-links">
+              <a href="https://ketteringmosque.co.uk/">Official website</a>
+              <a href="https://www.google.com/maps/search/?api=1&amp;query=Kettering+Muslim+Association+123+Headlands+NN15+6AD">Directions</a>
+            </div>
           </div>
         </header>
-        <p class="section-intro">Local masjid &amp; timetables</p>
+        <section aria-labelledby="prayers-title">
+          <h2 id="prayers-title">Prayer times</h2>
+          <div class="masjid-panel next-jamaat">
+            <div>
+              <p class="masjid-label">Next Jamaat</p>
+              <p class="next-name" id="next-prayer">Check official timetable</p>
+            </div>
+            <p class="next-countdown" id="next-countdown" hidden></p>
+          </div>
+          <div class="masjid-panel prayer-panel">
+            <div class="day-controls" role="group" aria-label="Timetable day" hidden>
+              <button type="button" data-day="0" aria-pressed="true" aria-controls="jamaat-table schedule-status">Today</button>
+              <button type="button" data-day="1" aria-pressed="false" aria-controls="jamaat-table schedule-status">Tomorrow</button>
+            </div>
+            <p id="schedule-status" class="masjid-muted" role="status">Check KMA’s official timetable for Jamaat times.</p>
+            <table id="jamaat-table" hidden>
+              <caption>Kettering local time</caption>
+              <thead><tr><th scope="col">Prayer</th><th scope="col">Jamaat</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <details class="jumuah">
+              <summary>Jumu’ah</summary>
+              <ul id="jumuah-times" hidden></ul>
+              <p class="masjid-muted" id="jumuah-status">Check the official timetable for Friday’s congregations.</p>
+            </details>
+            <a class="masjid-source" href="https://www.ketteringmosque.co.uk/timetable">Official timetable</a>
+          </div>
+        </section>
+        <section aria-labelledby="announcements-title">
+          <h2 id="announcements-title">Announcements</h2>
+          <div class="masjid-panel announcement-panel">
+            <a href="https://ketteringmosque.co.uk/resources">View KMA notices <span aria-hidden="true">›</span></a>
+          </div>
+        </section>
       </div>
     </main>
   </div>
