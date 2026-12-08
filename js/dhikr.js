@@ -155,65 +155,117 @@
     syncGoal(); choose(state.key);
     return {state,choose,layout:()=>beadView?.layout()};
   }
-  /* Perspective projection of an actual circular strand in 3D coordinates.
-     Spheres are shaded in CSS; the gold cord is projected from the same 3D path.
-     No CDN, GPU library or network request is needed. */
+  /* A fixed, perspective-projected thread with one free bead-sized space.
+     Each recitation pulls exactly one physical bead along the thread. */
   function makeBeads(stage,add,getCount) {
-    const N=12, step=Math.PI*2/N, model=$('.dk-bead-model',stage), svg=$('.dk-cord',stage), paths=$$('path',svg);
-    const beads=Array.from({length:N},()=>{
+    const N=12, SLOTS=N+1, CYCLE=N*SLOTS, TAU=2*Math.PI;
+    const model=$('.dk-bead-model',stage), svg=$('.dk-cord',stage), paths=$$('path',svg);
+    const beads=Array.from({length:N},(_,i)=>{
       const bead=el('span','dk-bead'), text=el('span','dk-bead-text');
+      // Tiny variations in stone tone make individual beads easier to follow.
+      bead.style.filter=`brightness(${[1,.96,1.035,.98][i%4]})`;
       bead.append(text); model.append(bead); return {bead,text};
     });
-    let width=0,height=0,phase=0, destination=0, lastCount=0,frame=0,drag=null,suppressClick=false,bounce=0;
+    const wrap=(n,m)=>((n%m)+m)%m;
+    let width=0,height=0,track=[],length=0,diameter=0;
+    let shown=0,target=0,motion=null,preview=0,frame=0,drag=null,suppressClick=false;
     function project(a) {
       const r=Math.min(width*.36,height*.57), s=Math.sin(a), depth=s*r*.63;
       const f=Math.max(340,width*1.22), scale=f/(f-depth);
-      return {x:width/2+Math.cos(a)*r*scale,y:height*.46+s*r*.57*scale-bounce*height*.027,depth,scale};
+      return {x:width/2+Math.cos(a)*r*scale,y:height*.46+s*r*.57*scale,depth,scale};
     }
-    function paint() {
-      if(!width||!height)return;
-      const r=Math.min(width*.36,height*.57), diameter=Math.min(r*.40,height*.23,82);
-      const points=Array.from({length:97},(_,i)=>project(i*Math.PI*2/96));
-      const d=points.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')+' Z';
+    function buildTrack(){
+      // Equal distances along the visible curved thread, not equal angles.
+      length=0;track=[];
+      for(let i=0;i<=384;i++){
+        const p=project(Math.PI/2+i*TAU/384), prev=track[i-1];
+        if(prev)length+=Math.hypot(p.x-prev.x,p.y-prev.y);
+        track.push({...p,distance:length});
+      }
+      diameter=Math.min(82,length/SLOTS*.86/Math.max(...track.map(p=>p.scale)));
+      const d=track.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')+' Z';
       paths.forEach(p=>p.setAttribute('d',d));
-      const positions=beads.map((_,i)=>project(i*step+phase+Math.PI/2));
-      const front=positions.reduce((best,p,i)=>p.depth>positions[best].depth?i:best,0);
-      beads.forEach(({bead,text},i)=>{
-        const p=positions[i],length=Array.from(text.textContent).length;
-        const near=Math.pow(Math.max(0,p.depth/(r*.63)),3), squash=bounce*near*.09;
+    }
+    function point(slot){
+      const dist=wrap(slot,SLOTS)/SLOTS*length;
+      let lo=0,hi=track.length-1;
+      while(hi-lo>1){const mid=(lo+hi)>>1;if(track[mid].distance<=dist)lo=mid;else hi=mid;}
+      const a=track[lo],b=track[hi],t=(dist-a.distance)/(b.distance-a.distance||1);
+      return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,depth:a.depth+(b.depth-a.depth)*t,scale:a.scale+(b.scale-a.scale)*t};
+    }
+    // A gap circulates around the strand as adjacent beads are pulled into it.
+    // Bead identities return to their initial slots after N*(N+1) counts.
+    function slotsAt(n){
+      const slots=[-1,...Array.from({length:N},(_,i)=>i)];let gap=0;
+      for(let i=0;i<wrap(n,CYCLE);i++){
+        const next=(gap+1)%SLOTS;slots[gap]=slots[next];slots[next]=-1;gap=next;
+      }
+      return {slots,gap};
+    }
+    function paint(){
+      if(!width||!height||!track.length)return;
+      const {slots,gap}=slotsAt(shown);
+      const moving=motion || (preview>0?{dir:1,progress:preview}:null);
+      const from=moving?wrap(gap+moving.dir,SLOTS):-1;
+      const highlighted=moving?slots[from]:slots[wrap(gap+(shown>0?-1:1),SLOTS)];
+      slots.forEach((id,slot)=>{
+        if(id<0)return;
+        const p=point(slot===from?gap+moving.dir*(1-moving.progress):slot);
+        const {bead,text}=beads[id],chars=Array.from(text.textContent).length;
         bead.style.width=`${diameter}px`;bead.style.height=`${diameter}px`;
-        bead.style.transform=`translate3d(${p.x-diameter/2}px,${p.y-diameter/2}px,0) scale(${p.scale*(1+squash)},${p.scale*(1-squash*.65)})`;
+        bead.style.transform=`translate3d(${p.x-diameter/2}px,${p.y-diameter/2}px,0) scale(${p.scale})`;
         bead.style.zIndex=String(Math.round(p.depth+1000));
-        text.style.fontSize=`${Math.max(6,Math.min(diameter*.28,diameter*(length>20?.13:length>12?.18:.24)))}px`;
-        bead.classList.toggle('is-front',i===front);
+        text.style.fontSize=`${Math.max(6,Math.min(diameter*.28,diameter*(chars>20?.13:chars>12?.18:.24)))}px`;
+        bead.classList.toggle('is-front',id===highlighted);
       });
     }
-    function layout(){width=stage.clientWidth;height=stage.clientHeight;if(width&&height){svg.setAttribute('viewBox',`0 0 ${width} ${height}`);paint();}}
+    function layout(){
+      width=stage.clientWidth;height=stage.clientHeight;
+      if(width&&height){svg.setAttribute('viewBox',`0 0 ${width} ${height}`);buildTrack();paint();}
+    }
     if('ResizeObserver' in window)new ResizeObserver(layout).observe(stage);else window.addEventListener('resize',layout);
-    function move(n,animate){
-      cancelAnimationFrame(frame);
-      if(!animate||reduced.matches){lastCount=n;destination=phase=-(n%N)*step;bounce=0;paint();return;}
-      destination-=(n-lastCount)*step; lastCount=n;
-      const from=phase,delta=destination-from,start=performance.now();
-      function tick(now){
-        const t=Math.min((now-start)/440,1);
-        // A gentle spring: travel one bead, overshoot slightly, and settle.
-        const u=t-1,ease=1+2.12*u*u*u+1.12*u*u;
-        phase=from+delta*ease; bounce=Math.sin(Math.PI*t)*Math.exp(-1.2*t); paint();
-        if(t<1)frame=requestAnimationFrame(tick);else{phase=destination;bounce=0;paint();}
+    function tick(now){
+      frame=0;
+      if(!motion){
+        if(shown===target){paint();return;}
+        const dir=Math.sign(target-shown), initial=dir===1?preview:0;preview=0;
+        motion={dir,initial,progress:initial,start:now,duration:Math.max(100,430/Math.sqrt(Math.abs(target-shown)))*(1-initial)};
       }
-      frame=requestAnimationFrame(tick);
+      const t=Math.min(1,(now-motion.start)/Math.max(1,motion.duration));
+      // A smooth, tactile pull: accelerate gently and settle without jumping.
+      const eased=t*t*(3-2*t);
+      motion.progress=motion.initial+(1-motion.initial)*eased;
+      if(t===1){shown+=motion.dir;motion=null;}
+      paint();
+      if(motion||shown!==target)frame=requestAnimationFrame(tick);
+    }
+    function move(n,animate){
+      target=n;
+      if(!animate||reduced.matches){cancelAnimationFrame(frame);frame=0;shown=n;motion=null;preview=0;paint();return;}
+      // Queue rapid taps so every recitation gets its own bead movement.
+      if(!frame)frame=requestAnimationFrame(tick);
     }
     function inscribe(text){const chars=Array.from(text);const shortened=chars.length>32?chars.slice(0,30).join('').trim()+'…':text;beads.forEach(b=>{b.text.textContent=shortened;b.text.dir='auto';b.bead.title=text;});paint();}
-    stage.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;suppressClick=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY,base:phase,active:false};try{stage.setPointerCapture(e.pointerId);}catch(_){} });
+    stage.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      suppressClick=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY,active:false};
+      try{stage.setPointerCapture(e.pointerId);}catch(_){}
+    });
     stage.addEventListener('pointermove',e=>{
       if(!drag||e.pointerId!==drag.id)return;
       const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-      if(!drag.active&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){drag.active=true;cancelAnimationFrame(frame);drag.base=phase;bounce=0;}
-      if(drag.active&&!reduced.matches){phase=drag.base+dx/Math.max(width,1)*1.7;paint();}
+      if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy))drag.active=true;
+      if(drag.active&&!frame&&!motion&&shown===target&&!reduced.matches){preview=Math.min(.85,Math.abs(dx)/Math.max(38,length/SLOTS));paint();}
     });
-    stage.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;const swiped=drag.active&&Math.abs(dx)>=25&&Math.abs(dx)>Math.abs(dy);const moved=drag.active;drag=null;if(swiped){suppressClick=true;add();}else if(moved){suppressClick=true;move(getCount(),true);} });
-    stage.addEventListener('pointercancel',()=>{drag=null;suppressClick=true;move(getCount(),true);});
+    stage.addEventListener('pointerup',e=>{
+      if(!drag||e.pointerId!==drag.id)return;
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      const swiped=drag.active&&Math.abs(dx)>=25&&Math.abs(dx)>Math.abs(dy), moved=drag.active;
+      drag=null;
+      if(swiped){suppressClick=true;const before=getCount();add();if(getCount()===before){preview=0;paint();}}
+      else if(moved){suppressClick=true;preview=0;paint();}
+    });
+    stage.addEventListener('pointercancel',()=>{drag=null;suppressClick=true;preview=0;paint();});
     stage.addEventListener('click',e=>{if(suppressClick&&e.detail!==0){suppressClick=false;return;}suppressClick=false;add();});
     layout();return {move,inscribe,layout};
   }
