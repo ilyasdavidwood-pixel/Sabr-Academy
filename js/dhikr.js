@@ -168,23 +168,54 @@
     });
     const wrap=(n,m)=>((n%m)+m)%m;
     let width=0,height=0,track=[],length=0,diameter=0;
+    // The imame and silk tassel are anchored to the end of the curved cord.
+    const ornament = document.createElementNS('http://www.w3.org/2000/svg','g');
+    ornament.setAttribute('class','dk-tassel');
+    ornament.innerHTML = `<defs>
+      <linearGradient id="dk-tassel-gold" x1="0" x2="1" y1="0" y2="0">
+        <stop stop-color="#89653a"/><stop offset=".28" stop-color="#d5ad66"/><stop offset=".47" stop-color="#f7e6b5"/><stop offset=".7" stop-color="#c69b51"/><stop offset="1" stop-color="#8e683c"/>
+      </linearGradient>
+      <linearGradient id="dk-tassel-silk" x1="0" x2="1" y1="0" y2="0">
+        <stop class="dk-silk-dark"/><stop offset=".38" class="dk-silk-light"/><stop offset=".68" class="dk-silk-mid"/><stop offset="1" class="dk-silk-dark"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 0 Q-2 6 0 11" fill="none" stroke="#cda96f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M0 8 C-13 12 -15 27 0 41 C15 27 13 12 0 8Z" fill="url(#dk-tassel-gold)" stroke="#a37c46" stroke-width=".7"/>
+    <path d="M0 14 C-9 18 -7 23 0 24 S9 30 0 35 M0 14 C9 18 7 23 0 24 S-9 30 0 35" fill="none" stroke="#876332" stroke-width="1.1" stroke-linecap="round"/>
+    <ellipse cy="44" rx="5.5" ry="4" fill="url(#dk-tassel-gold)"/>
+    <path d="M-5 47 Q-8 61 -20 94 Q0 103 22 94 Q8 62 5 47Z" fill="url(#dk-tassel-silk)"/>
+    <g class="dk-tassel-fringe" fill="none" stroke-linecap="round">${Array.from({length:23},(_,i)=>{const t=(i-11)/11;return `<path d="M${t*4} 49 Q${t*9+2} 70 ${t*21+Math.sin(i*1.7)*2} ${95+Math.cos(i*1.4)*3}" stroke-width="${i%3===0?1.05:.65}" opacity="${i%2===0?.62:.3}"/>`;}).join('')}</g>
+    <rect x="-7" y="45" width="14" height="7" rx="3" fill="url(#dk-tassel-gold)" stroke="#ab8249" stroke-width=".5"/>
+    <path d="M-5 47.5H5" stroke="#fff1ce" stroke-width=".7" opacity=".7"/>`;
+    svg.append(ornament);
+    const curves=[
+      [[166,276],[122,264],[85,185],[123,113]],
+      [[123,113],[165,32],[285,25],[371,59]],
+      [[371,59],[461,94],[449,170],[376,218]],
+      [[376,218],[306,263],[216,295],[166,276]]
+    ];
     let shown=0,target=0,motion=null,preview=0,frame=0,drag=null,suppressClick=false;
     function project(a) {
-      const r=Math.min(width*.36,height*.57), s=Math.sin(a), depth=s*r*.63;
-      const f=Math.max(340,width*1.22), scale=f/(f-depth);
-      return {x:width/2+Math.cos(a)*r*scale,y:height*.46+s*r*.57*scale,depth,scale};
+      // A gently tilted teardrop rather than a rigid circular bracelet.
+      const f=Math.min(3.999999999,a/TAU*4), j=Math.floor(f), t=f-j, u=1-t;
+      const c=curves[j], coord=k=>u*u*u*c[0][k]+3*u*u*t*c[1][k]+3*u*t*t*c[2][k]+t*t*t*c[3][k];
+      const x=coord(0),y=coord(1), fit=Math.min(width/500,height/365);
+      const depth=(y-155)*fit*.42, scale=1+(y-155)/155*.13;
+      return {x:width/2+(x-260)*fit,y:height/2+(y-195)*fit,depth,scale};
     }
     function buildTrack(){
       // Equal distances along the visible curved thread, not equal angles.
       length=0;track=[];
       for(let i=0;i<=384;i++){
-        const p=project(Math.PI/2+i*TAU/384), prev=track[i-1];
+        const p=project(i*TAU/384), prev=track[i-1];
         if(prev)length+=Math.hypot(p.x-prev.x,p.y-prev.y);
         track.push({...p,distance:length});
       }
-      diameter=Math.min(82,length/SLOTS*.86/Math.max(...track.map(p=>p.scale)));
+      diameter=Math.min(82,length/SLOTS*.85/Math.max(...track.map(p=>p.scale)));
       const d=track.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')+' Z';
       paths.forEach(p=>p.setAttribute('d',d));
+      const anchor=track[0],fit=Math.min(width/500,height/365);
+      ornament.setAttribute('transform',`translate(${anchor.x},${anchor.y}) scale(${fit*.84}) rotate(32)`);
     }
     function point(slot){
       const dist=wrap(slot,SLOTS)/SLOTS*length;
