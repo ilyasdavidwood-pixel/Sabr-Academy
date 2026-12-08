@@ -1,8 +1,11 @@
+
 /* Sabr Academy Dhikr — no dependencies, no external data collection. */
 (() => {
   'use strict';
+  function init() {
   const root = document.querySelector('.dhikr-page');
-  if (!root) return;
+  if (!root || root.dataset.dkReady === 'true') return;
+  root.dataset.dkReady = 'true';
   const $ = (q, scope = root) => scope.querySelector(q);
   const $$ = (q, scope = root) => [...scope.querySelectorAll(q)];
   const el = (tag, className, text) => {
@@ -60,23 +63,14 @@
     });
   });
   const models = {};
-  const emotionButtons = [];
-  function showFeeling(index) {
-    emotionButtons.forEach((b,i) => b.setAttribute('aria-pressed',String(i === index)));
-    const container = $('#dk-duas'); container.replaceChildren();
-    feelings[index][2].forEach(key => {
-      const item = phrases[key]; const card = el('article','dk-dua');
-      card.append(el('p','dk-kicker',feelings[index][0] + ' / Remembrance'),el('h3','',item.title),arabic(item.ar),el('p','dk-translit',item.latin),el('p','dk-meaning',item.meaning),el('p','dk-context',item.context));
-      const bottom = el('div','dk-dua-bottom'), actions = el('div','dk-dua-buttons');
-      bottom.append(source(item.ref,item.url));
-      [['simple','Use in simple'],['beads','Use in 3D']].forEach(([type,label]) => {
-        const b = button(label); b.addEventListener('click',() => { models[type].choose(key); selectTab(tabs[type==='simple'?1:2],true); }); actions.append(b);
-      });
-      bottom.append(actions); card.append(bottom); container.append(card);
+  // Native HTML details make the guide readable even before scripts load.
+  $$('[data-use][data-phrase]').forEach(b => {
+    b.addEventListener('click', () => {
+      const type = b.dataset.use;
+      if (!models[type]) return;
+      models[type].choose(b.dataset.phrase);
+      selectTab(tabs[type === 'simple' ? 1 : 2], true);
     });
-  }
-  feelings.forEach(([name,mark],i) => {
-    const b = button('','dk-emotion'); b.setAttribute('aria-pressed','false'); const icon = el('span','dk-emotion-mark',mark); icon.setAttribute('aria-hidden','true'); b.append(icon,el('strong','',name)); b.addEventListener('click',() => showFeeling(i)); emotionButtons.push(b); $('#dk-emotions').append(b);
   });
   const storageKey = 'sabr-academy:dhikr:v1';
   let stored = {};
@@ -92,11 +86,11 @@
     for (const k of [...Object.keys(phrases),'custom']) counts[k] = safeInt(raw.counts?.[k]);
     return {key,custom,counts,goal:raw.goal === undefined ? 33 : safeInt(raw.goal,9999),material:['jade','amber','onyx'].includes(raw.material)?raw.material:'jade'};
   };
-  function save() { try { localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(Object.entries(models).map(([k,m])=>[k,m.state])))); } catch (_) {} }
+  function save() { try { localStorage.setItem(storageKey,JSON.stringify({...stored, ...Object.fromEntries(Object.entries(models).map(([k,m])=>[k,m.state]))})); } catch (_) {} }
   const makeField = (label,control,extra='') => { const f = el('label','dk-field '+extra); f.append(el('span','',label),control); return f; };
   const option = (value,label) => { const o=el('option','',label); o.value=value; return o; };
   const select = () => el('select');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : {matches:false};
   function makeCounter(type) {
     const shell = $(`[data-counter="${type}"]`), state = normalise(stored[type]);
     const settings = $('.dk-settings',shell), recite = $('.dk-recite',shell), progress = $('.dk-progress',shell), actions = $('.dk-actions',shell);
@@ -143,7 +137,7 @@
       if(key==='custom'&&!state.custom){customInput.focus();return;}
       state.key=key; renderPhrase(); update();
     }
-    function add(){ if(count()>=MAX)return; state.counts[state.key]=count()+1; update(true,true); }
+    function add(){ if(choice.value!==state.key || count()>=MAX)return; state.counts[state.key]=count()+1; update(true,true); }
     choice.addEventListener('change',()=>choose(choice.value));
     customInput.value=state.custom; customInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();apply.click();}});
     apply.addEventListener('click',()=>{const text=cleanText(customInput.value);if(!text){customInput.setCustomValidity('Enter your custom dhikr first.');customInput.reportValidity();return;}customInput.setCustomValidity('');if(text!==state.custom)state.counts.custom=0;state.custom=text;choose('custom');});
@@ -202,5 +196,9 @@
     stage.addEventListener('click',e=>{if(suppressClick&&e.detail!==0){suppressClick=false;return;}suppressClick=false;add();});
     layout();return {move,inscribe,layout};
   }
-  models.simple=makeCounter('simple'); models.beads=makeCounter('beads'); save(); showFeeling(0);
+  models.simple=makeCounter('simple'); models.beads=makeCounter('beads'); save();
+  $$('[data-dk-enhanced]').forEach(node => node.hidden = false);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
+  else init();
 })();
