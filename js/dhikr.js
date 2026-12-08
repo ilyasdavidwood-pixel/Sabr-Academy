@@ -1,1 +1,206 @@
-
+/* Sabr Academy Dhikr — no dependencies, no external data collection. */
+(() => {
+  'use strict';
+  const root = document.querySelector('.dhikr-page');
+  if (!root) return;
+  const $ = (q, scope = root) => scope.querySelector(q);
+  const $$ = (q, scope = root) => [...scope.querySelectorAll(q)];
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const button = (text, className = 'dk-btn') => { const node = el('button',className,text); node.type = 'button'; return node; };
+  const arabic = (text, tag = 'p') => { const node = el(tag,'dk-arabic',text); node.lang = 'ar'; node.dir = 'rtl'; return node; };
+  const source = (label,url) => { const a = el('a','dk-source',label); a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; return a; };
+  // English meanings below are independently worded explanatory renderings.
+  const duas = {
+    worry: { title:'Seeking refuge from worry and grief', ar:'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ', latin:"Allahumma inni a‘udhu bika minal-hammi wal-hazan, wal-‘ajzi wal-kasal, wal-jubni wal-bukhl, wa dala‘id-dayni wa ghalabatir-rijal.", meaning:'O Allah, protect me from anxiety, sorrow, helplessness, laziness, cowardice, stinginess, burdensome debt and being overcome by others.', context:'An invocation the Prophet ﷺ regularly used when seeking Allah’s protection from these burdens.', ref:'Sahih al-Bukhari 6369', url:'https://sunnah.com/bukhari:6369' },
+    yunus: { title:'The dua of Prophet Yunus', ar:'لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ', latin:'La ilaha illa anta, subhanaka, inni kuntu minaz-zalimin.', meaning:'You alone are worthy of worship; glory belongs to You. I have indeed been among those who did wrong.', context:'Prophet Yunus عليه السلام called upon Allah in the darkness. The following verse describes his deliverance from distress.', ref:'Quran 21:87–88 (dua in 21:87)', url:'https://quran.com/21/87' },
+    trust: { title:'Placing your trust in Allah', ar:'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', latin:'Hasbunallahu wa ni‘mal-wakil.', meaning:'Allah is enough for us, and He is the finest guardian of our affairs.', context:'The believers said these words when confronted with a frightening warning.', ref:'Quran 3:173', url:'https://quran.com/3/173' },
+    anger: { title:'Seeking protection from Shaytan', ar:'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ', latin:'A‘udhu billahi minash-shaytan.', meaning:'I turn to Allah for protection from Satan.', context:'The Prophet ﷺ advised seeking refuge in Allah when a man became angry.', ref:'Sahih al-Bukhari 3282', url:'https://sunnah.com/bukhari:3282' },
+    thanks: { title:'Asking for help to be grateful', ar:'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ', latin:'Allahumma a‘inni ‘ala dhikrika wa shukrika wa husni ‘ibadatik.', meaning:'O Allah, enable me to remember You, thank You and serve You with excellence.', context:'The Prophet ﷺ taught Mu‘adh this supplication in connection with every prescribed prayer.', ref:'Sunan Abi Dawud 1522', url:'https://sunnah.com/abudawud:1522' },
+    loss: { title:'Remembering our return to Allah', ar:'إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ', latin:'Inna lillahi wa inna ilayhi raji‘un.', meaning:'We belong to Allah, and our return is to Him.', context:'The Quran describes the patient as saying these words when calamity strikes.', ref:'Quran 2:156', url:'https://quran.com/2/156' },
+    pardon: { title:'Sayyid al-Istighfar', ar:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ', latin:'Allahumma anta rabbi la ilaha illa anta, khalaqtani wa ana ‘abduka, wa ana ‘ala ‘ahdika wa wa‘dika mastata‘tu, a‘udhu bika min sharri ma sana‘tu, abu’u laka bini‘matika ‘alayya, wa abu’u laka bidhanbi faghfir li, fa innahu la yaghfirudh-dhunuba illa anta.', meaning:'O Allah, You are my Lord and only deity. You made me and I am Your servant. I uphold my pledge to You as far as I can. Protect me from the evil of my actions. I acknowledge Your blessings and my sin; pardon me, for none but You forgives sins.', context:'The Prophet ﷺ described this as the foremost supplication for forgiveness, with a special virtue for sincere recitation by day or night.', ref:'Sahih al-Bukhari 6306', url:'https://sunnah.com/bukhari:6306' },
+    need: { title:'The dua of Prophet Musa', ar:'رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ', latin:'Rabbi inni lima anzalta ilayya min khayrin faqir.', meaning:'My Lord, I am in need of whatever good You grant me.', context:'Prophet Musa عليه السلام prayed for Allah’s provision after helping others in Madyan.', ref:'Quran 28:24', url:'https://quran.com/28/24' },
+    guidance: { title:'Asking for steadfastness', ar:'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ', latin:'Rabbana la tuzigh qulubana ba‘da idh hadaytana wa hab lana min ladunka rahmah, innaka antal-wahhab.', meaning:'Our Lord, keep our hearts from straying after guiding us. Grant us mercy from Yourself, for You are the generous Bestower.', context:'A Quranic prayer for hearts to remain firm upon guidance.', ref:'Quran 3:8', url:'https://quran.com/3/8' }
+  };
+  const common = {
+    subhan: { title:'SubhanAllah', ar:'سُبْحَانَ اللَّهِ', latin:'SubhanAllah', meaning:'Glory be to Allah.' },
+    hamd: { title:'Alhamdulillah', ar:'الْحَمْدُ لِلَّهِ', latin:'Alhamdulillah', meaning:'All praise belongs to Allah.' },
+    akbar: { title:'Allahu Akbar', ar:'اللَّهُ أَكْبَرُ', latin:'Allahu Akbar', meaning:'Allah is the Greatest.' },
+    tahlil: { title:'La ilaha illallah', ar:'لَا إِلَٰهَ إِلَّا اللَّهُ', latin:'La ilaha illallah', meaning:'None is worthy of worship except Allah.' },
+    istighfar: { title:'Astaghfirullah', ar:'أَسْتَغْفِرُ اللَّهَ', latin:'Astaghfirullah', meaning:'I seek Allah’s forgiveness.' },
+    hawqala: { title:'La hawla wa la quwwata illa billah', ar:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', latin:'La hawla wa la quwwata illa billah', meaning:'There is no power or strength except through Allah.' },
+    praise: { title:'SubhanAllahi wa bihamdihi', ar:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', latin:'SubhanAllahi wa bihamdihi', meaning:'Glory and praise belong to Allah.' },
+    azim: { title:'SubhanAllahil-‘Azim', ar:'سُبْحَانَ اللَّهِ الْعَظِيمِ', latin:'SubhanAllahil-‘Azim', meaning:'Glory be to Allah, the Magnificent.' },
+    salawat: { title:'Allahumma salli ‘ala Muhammad', ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', latin:'Allahumma salli ‘ala Muhammad', meaning:'O Allah, send blessings upon Muhammad ﷺ.' }
+  };
+  const phrases = {...common, ...duas};
+  const feelings = [
+    ['Anxious','≈',['worry','trust']], ['Sad','☁',['worry','yunus']], ['Angry','⚡',['anger']], ['Afraid','◇',['trust','worry']], ['Grateful','✦',['hamd','thanks']], ['Happy','☀',['hamd','thanks']], ['Overwhelmed','≋',['yunus','worry']], ['Grieving','♡',['loss','worry']], ['Regretful','↶',['pardon','yunus']], ['In need','◌',['need','trust']], ['Spiritually distant','☾',['guidance','pardon']], ['Seeking peace','✧',['praise','guidance']]
+  ];
+  // General remembrance suggestions are marked as such, never as emotion-specific hadith.
+  common.hamd.context='A general expression of praise and gratitude, not a special formula for a particular feeling.';
+  common.hamd.ref='Quran 1:2 (opening words)'; common.hamd.url='https://quran.com/1/2';
+  common.praise.context='A general remembrance of Allah; this is not a specific prescription for this feeling.';
+  common.praise.ref='Sahih al-Bukhari 6405'; common.praise.url='https://sunnah.com/bukhari:6405';
+  const tabs = $$('[role=tab]');
+  function selectTab(tab, focus = false) {
+    tabs.forEach(t => { const active = t === tab; t.setAttribute('aria-selected',String(active)); t.tabIndex = active ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')).hidden = !active; });
+    if (focus) tab.focus();
+    if (tab.id === 'dk-tab-beads') requestAnimationFrame(() => models.beads?.layout());
+  }
+  tabs.forEach((tab,i) => {
+    tab.addEventListener('click',() => selectTab(tab));
+    tab.addEventListener('keydown',e => {
+      const target = {ArrowLeft:tabs[(i+tabs.length-1)%tabs.length],ArrowRight:tabs[(i+1)%tabs.length],Home:tabs[0],End:tabs[tabs.length-1]}[e.key];
+      if (target) { e.preventDefault(); selectTab(target,true); }
+    });
+  });
+  const models = {};
+  const emotionButtons = [];
+  function showFeeling(index) {
+    emotionButtons.forEach((b,i) => b.setAttribute('aria-pressed',String(i === index)));
+    const container = $('#dk-duas'); container.replaceChildren();
+    feelings[index][2].forEach(key => {
+      const item = phrases[key]; const card = el('article','dk-dua');
+      card.append(el('p','dk-kicker',feelings[index][0] + ' / Remembrance'),el('h3','',item.title),arabic(item.ar),el('p','dk-translit',item.latin),el('p','dk-meaning',item.meaning),el('p','dk-context',item.context));
+      const bottom = el('div','dk-dua-bottom'), actions = el('div','dk-dua-buttons');
+      bottom.append(source(item.ref,item.url));
+      [['simple','Use in simple'],['beads','Use in 3D']].forEach(([type,label]) => {
+        const b = button(label); b.addEventListener('click',() => { models[type].choose(key); selectTab(tabs[type==='simple'?1:2],true); }); actions.append(b);
+      });
+      bottom.append(actions); card.append(bottom); container.append(card);
+    });
+  }
+  feelings.forEach(([name,mark],i) => {
+    const b = button('','dk-emotion'); b.setAttribute('aria-pressed','false'); const icon = el('span','dk-emotion-mark',mark); icon.setAttribute('aria-hidden','true'); b.append(icon,el('strong','',name)); b.addEventListener('click',() => showFeeling(i)); emotionButtons.push(b); $('#dk-emotions').append(b);
+  });
+  const storageKey = 'sabr-academy:dhikr:v1';
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch (_) {}
+  const MAX = 999999;
+  const safeInt = (n,max = MAX) => Number.isInteger(n) && n>=0 && n<=max ? n : 0;
+  const cleanText = s => typeof s === 'string' ? s.trim().slice(0,180) : '';
+  const own = (obj,key) => Object.prototype.hasOwnProperty.call(obj,key);
+  const normalise = raw => {
+    raw = raw && typeof raw === 'object' ? raw : {};
+    const custom = cleanText(raw.custom), key = typeof raw.key === 'string' && (own(phrases,raw.key) || (raw.key==='custom' && custom)) ? raw.key : 'subhan';
+    const counts = {};
+    for (const k of [...Object.keys(phrases),'custom']) counts[k] = safeInt(raw.counts?.[k]);
+    return {key,custom,counts,goal:raw.goal === undefined ? 33 : safeInt(raw.goal,9999),material:['jade','amber','onyx'].includes(raw.material)?raw.material:'jade'};
+  };
+  function save() { try { localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(Object.entries(models).map(([k,m])=>[k,m.state])))); } catch (_) {} }
+  const makeField = (label,control,extra='') => { const f = el('label','dk-field '+extra); f.append(el('span','',label),control); return f; };
+  const option = (value,label) => { const o=el('option','',label); o.value=value; return o; };
+  const select = () => el('select');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function makeCounter(type) {
+    const shell = $(`[data-counter="${type}"]`), state = normalise(stored[type]);
+    const settings = $('.dk-settings',shell), recite = $('.dk-recite',shell), progress = $('.dk-progress',shell), actions = $('.dk-actions',shell);
+    const choice = select();
+    const groups = [['Common dhikr',common],['Duas from the feelings guide',duas]];
+    groups.forEach(([label,data]) => { const g=el('optgroup'); g.label=label; Object.entries(data).forEach(([key,item])=>g.append(option(key,item.title))); choice.append(g); });
+    choice.append(option('custom','＋ Custom dhikr'));
+    const goal = select(); [[0,'No target'],[10,'10'],[33,'33'],[34,'34'],[99,'99'],[100,'100'],[1000,'1,000'],[-1,'Custom target…']].forEach(([v,t])=>goal.append(option(String(v),t)));
+    settings.append(makeField('Choose dhikr',choice,'dk-choice-field'),makeField('Personal target',goal));
+    const goalInput = el('input'); goalInput.type='number'; goalInput.min='1'; goalInput.max='9999'; goalInput.step='1';
+    const goalField=makeField('Custom target (1–9,999)',goalInput); goalField.hidden=true; settings.append(goalField);
+    const customInput=el('input'); customInput.type='text'; customInput.maxLength=180; customInput.placeholder='Enter your dhikr'; customInput.dir='auto';
+    const customRow=el('div','dk-custom-row'); const apply=button('Use dhikr'); customRow.append(makeField('Your custom dhikr',customInput),apply); customRow.hidden=true; settings.append(customRow);
+    const studio = $('.dk-studio',shell);
+    if (studio) { const material=select(); [['jade','Jade green'],['amber','Honey amber'],['onyx','Midnight onyx']].forEach(([v,t])=>material.append(option(v,t))); material.value=state.material; settings.append(makeField('Bead material',material)); studio.dataset.material=state.material; material.addEventListener('change',()=>{state.material=material.value;studio.dataset.material=state.material;save();}); }
+    const line=el('div','dk-progress-line'), status=el('span'), percent=el('span'), bar=el('progress'); bar.max=100; bar.value=0; bar.setAttribute('aria-label','Progress towards personal target'); line.append(status,percent); progress.append(line,bar);
+    const undo=button('− Undo'), reset=button('Reset count'); actions.append(undo,reset);
+    const live=el('span','dk-live'); live.setAttribute('role','status'); live.setAttribute('aria-atomic','true'); shell.append(live);
+    const phrase=()=>state.key==='custom'?{title:'Custom dhikr',ar:state.custom,latin:'',meaning:''}:phrases[state.key];
+    const count=()=>state.counts[state.key] || 0;
+    let beadView;
+    function syncGoal() { const preset=[0,10,33,34,99,100,1000].includes(state.goal); goal.value=preset?String(state.goal):'-1'; goalField.hidden=preset; goalInput.value=state.goal || 33; }
+    function update(announce=false,animate=false) {
+      const n=count(), target=state.goal, p=target?Math.min(n/target*100,100):0;
+      $$('[data-count]',shell).forEach(node=>node.textContent=n.toLocaleString('en-GB'));
+      $$('[data-target]',shell).forEach(node=>node.textContent=target?`of ${target.toLocaleString('en-GB')} target`:'Open count');
+      const tally=$('.dk-tally',shell); if(tally)tally.style.setProperty('--dk-progress',`${p}%`);
+      bar.value=p; bar.hidden=!target; percent.textContent=target?`${Math.floor(p)}%`:'';
+      status.textContent=target?(n>=target?'Personal target reached':`${(target-n).toLocaleString('en-GB')} remaining`):'No personal target set';
+      undo.disabled=n===0; reset.disabled=n===0;
+      if(announce)live.textContent=`${n} recitations${target && n===target?', personal target reached':''}.`;
+      if(beadView)beadView.move(n,animate);
+      save();
+    }
+    function renderPhrase() {
+      const p=phrase(); recite.replaceChildren();
+      if(state.key==='custom'){ const text=el('p','dk-arabic',p.ar); text.dir='auto'; recite.append(text); }
+      else { recite.append(arabic(p.ar),el('p','dk-translit',p.latin),el('p','dk-meaning',p.meaning)); }
+      if(beadView)beadView.inscribe(p.ar);
+    }
+    function choose(key) {
+      if(!own(phrases,key) && key!=='custom')return;
+      choice.value=key; customRow.hidden=key!=='custom';
+      if(key==='custom'&&!state.custom){customInput.focus();return;}
+      state.key=key; renderPhrase(); update();
+    }
+    function add(){ if(count()>=MAX)return; state.counts[state.key]=count()+1; update(true,true); }
+    choice.addEventListener('change',()=>choose(choice.value));
+    customInput.value=state.custom; customInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();apply.click();}});
+    apply.addEventListener('click',()=>{const text=cleanText(customInput.value);if(!text){customInput.setCustomValidity('Enter your custom dhikr first.');customInput.reportValidity();return;}customInput.setCustomValidity('');if(text!==state.custom)state.counts.custom=0;state.custom=text;choose('custom');});
+    customInput.addEventListener('input',()=>customInput.setCustomValidity(''));
+    goal.addEventListener('change',()=>{if(goal.value==='-1'){goalField.hidden=false;goalInput.focus();return;}state.goal=Number(goal.value);goalField.hidden=true;update();});
+    goalInput.addEventListener('change',()=>{const n=goalInput.valueAsNumber;if(!Number.isInteger(n)||n<1||n>9999){goalInput.reportValidity();goalInput.value=state.goal||33;return;}state.goal=n;update();});
+    $$('[data-act=add]',shell).forEach(b=>b.addEventListener('click',add));
+    undo.addEventListener('click',()=>{if(count()>0){state.counts[state.key]=count()-1;update(true,true);}});
+    reset.addEventListener('click',()=>{if(count()>0 && window.confirm('Reset this dhikr count to zero?')){state.counts[state.key]=0;update(true);}});
+    if(studio)beadView=makeBeads($('.dk-bead-stage',shell),add,count);
+    syncGoal(); choose(state.key);
+    return {state,choose,layout:()=>beadView?.layout()};
+  }
+  /* Perspective projection of an actual circular strand in 3D coordinates.
+     Spheres are shaded in CSS; the gold cord is projected from the same 3D path.
+     No CDN, GPU library or network request is needed. */
+  function makeBeads(stage,add,getCount) {
+    const N=12, step=Math.PI*2/N, model=$('.dk-bead-model',stage), svg=$('.dk-cord',stage), paths=$$('path',svg);
+    const beads=Array.from({length:N},()=>{const bead=el('span','dk-bead');const text=el('span','dk-bead-text');bead.append(text);model.append(bead);return {bead,text};});
+    let width=0,height=0,phase=0,frame=0,drag=null,suppressClick=false;
+    function project(a) {
+      const r=Math.min(width*.37,height*.67,260), depth=Math.sin(a)*r*.82, f=Math.max(400,width*1.15), scale=f/(f-depth);
+      return {x:width/2+Math.cos(a)*r*scale,y:height*.49+Math.sin(a)*r*.44*scale,depth,scale};
+    }
+    function paint() {
+      if(!width||!height)return;
+      const diameter=Math.min(width*.143,height*.24,80);
+      const points=Array.from({length:97},(_,i)=>project(i*Math.PI*2/96));
+      const d=points.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')+' Z';
+      paths.forEach(p=>p.setAttribute('d',d));
+      const positions=beads.map((_,i)=>project(i*step+phase+Math.PI/2));
+      const front=positions.reduce((best,p,i)=>p.depth>positions[best].depth?i:best,0);
+      beads.forEach(({bead,text},i)=>{
+        const p=positions[i],size=diameter, length=Array.from(text.textContent).length;
+        bead.style.width=`${size}px`;bead.style.height=`${size}px`;
+        bead.style.transform=`translate3d(${p.x-size/2}px,${p.y-size/2}px,0) scale(${p.scale})`;
+        bead.style.zIndex=String(Math.round(p.depth+1000));
+        text.style.fontSize=`${Math.max(7,Math.min(size*.27,size*(length>20?.125:length>12?.16:.23)))}px`;
+        bead.classList.toggle('is-front',i===front);
+      });
+    }
+    function layout(){width=stage.clientWidth;height=stage.clientHeight;if(width&&height){svg.setAttribute('viewBox',`0 0 ${width} ${height}`);paint();}}
+    if('ResizeObserver' in window)new ResizeObserver(layout).observe(stage);else window.addEventListener('resize',layout);
+    function move(n,animate){
+      cancelAnimationFrame(frame); const target=-(n%N)*step; let delta=((target-phase+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
+      if(!animate||reduced.matches){phase=target;paint();return;}
+      const from=phase,start=performance.now();
+      function tick(now){const t=Math.min((now-start)/340,1);phase=from+delta*(1-Math.pow(1-t,3));paint();if(t<1)frame=requestAnimationFrame(tick);else{phase=target;paint();}}
+      frame=requestAnimationFrame(tick);
+    }
+    function inscribe(text){const chars=Array.from(text);const shortened=chars.length>32?chars.slice(0,30).join('').trim()+'…':text;beads.forEach(b=>{b.text.textContent=shortened;b.text.dir='auto';b.bead.title=text;});paint();}
+    stage.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;suppressClick=false;cancelAnimationFrame(frame);drag={id:e.pointerId,x:e.clientX,y:e.clientY,base:phase,active:false};try{stage.setPointerCapture(e.pointerId);}catch(_){} });
+    stage.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy))drag.active=true;if(drag.active&&!reduced.matches){phase=drag.base+dx/Math.max(width,1)*2.7;paint();}});
+    stage.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;const swiped=drag.active&&Math.abs(dx)>=25&&Math.abs(dx)>Math.abs(dy);const moved=drag.active;drag=null;if(swiped){suppressClick=true;add();}else if(moved){suppressClick=true;move(getCount(),true);} });
+    stage.addEventListener('pointercancel',()=>{drag=null;suppressClick=true;move(getCount(),true);});
+    stage.addEventListener('click',e=>{if(suppressClick&&e.detail!==0){suppressClick=false;return;}suppressClick=false;add();});
+    layout();return {move,inscribe,layout};
+  }
+  models.simple=makeCounter('simple'); models.beads=makeCounter('beads'); save(); showFeeling(0);
+})();
