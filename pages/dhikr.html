@@ -7,7 +7,9 @@
   <title>Dhikr | Sabr Academy</title>
   <link rel="icon" type="image/png" sizes="192x192" href="../assets/sabr-logo.png">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dhikr.css">
   <script src="../js/main.js"></script>
+  <script src="../js/dhikr.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -44,11 +46,62 @@
         <header class="hero">
           <div class="motif" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="hero-text">
-            <p class="eyebrow">Coming soon</p>
+            <p class="eyebrow">Adhkar &amp; duas</p>
             <h1>Dhikr</h1>
           </div>
         </header>
-        <p class="section-intro">Adhkar &amp; duas</p>
+        <section class="dhikr-page" aria-label="Dhikr tools">
+          <p class="section-intro">A moment of remembrance, wherever you are.</p>
+          <div class="dk-verse">
+            <p class="dk-arabic" lang="ar" dir="rtl">أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</p>
+            <p>In the remembrance of Allah, hearts find reassurance.</p>
+            <a href="https://quran.com/13/28" target="_blank" rel="noopener noreferrer">Surah Ar-Ra‘d · 13:28</a>
+          </div>
+          <div class="dk-tabs" role="tablist" aria-label="Dhikr sections">
+            <button type="button" id="dk-tab-feelings" role="tab" aria-selected="true" aria-controls="dk-feelings" class="dk-tab"><span aria-hidden="true">♡</span><span>How I feel<small>Dhikr &amp; duas</small></span></button>
+            <button type="button" id="dk-tab-counter" role="tab" aria-selected="false" aria-controls="dk-counter" tabindex="-1" class="dk-tab"><span aria-hidden="true">＋</span><span>Simple tasbih<small>Digital counter</small></span></button>
+            <button type="button" id="dk-tab-beads" role="tab" aria-selected="false" aria-controls="dk-beads" tabindex="-1" class="dk-tab"><span aria-hidden="true">◉</span><span>3D tasbih<small>Interactive beads</small></span></button>
+          </div>
+          <noscript><p>Enable JavaScript to use the emotion guide and both tasbih counters.</p></noscript>
+          <section id="dk-feelings" role="tabpanel" aria-labelledby="dk-tab-feelings" tabindex="0" class="dk-panel">
+            <div class="dk-section-head"><div><p class="dk-kicker">01 / A moment for your heart</p><h2>How are you feeling?</h2><p>Find a remembrance or supplication for what is on your mind.</p></div></div>
+            <div id="dk-emotions" class="dk-emotions" role="group" aria-label="Choose a feeling"></div>
+            <div id="dk-duas" class="dk-duas" aria-live="polite"></div>
+            <p class="dk-note">The feelings are suggested categories, not prescribed rituals. Each supplication has its own source and context. English meanings are explanatory renderings.</p>
+          </section>
+          <section id="dk-counter" role="tabpanel" aria-labelledby="dk-tab-counter" tabindex="0" class="dk-panel" hidden>
+            <div class="dk-section-head"><div><p class="dk-kicker">02 / Keep it simple</p><h2>Simple tasbih</h2><p>One tap for each recitation.</p></div></div>
+            <div class="dk-counter-shell" data-counter="simple">
+              <div class="dk-settings"></div>
+              <div class="dk-recite"></div>
+              <button class="dk-tally" type="button" data-act="add" aria-label="Count one recitation">
+                <span class="dk-tally-ring" aria-hidden="true"></span><span class="dk-tally-inner"><span class="dk-kicker">Recitations</span><span class="dk-count" data-count>0</span><span class="dk-target" data-target></span><span class="dk-tap-label">＋ Tap to count</span></span>
+              </button>
+              <div class="dk-progress"></div><div class="dk-actions"></div>
+            </div>
+          </section>
+          <section id="dk-beads" role="tabpanel" aria-labelledby="dk-tab-beads" tabindex="0" class="dk-panel" hidden>
+            <div class="dk-section-head"><div><p class="dk-kicker">03 / A tactile experience</p><h2>3D tasbih</h2><p>Move through a strand of virtual prayer beads, one recitation at a time.</p></div></div>
+            <div class="dk-counter-shell" data-counter="beads">
+              <div class="dk-settings"></div>
+              <div class="dk-recite"></div>
+              <div class="dk-studio">
+                <div class="dk-studio-top"><span>THE BEAD COLLECTION</span><span class="dk-studio-dot">●</span></div>
+                <div class="dk-studio-count"><span class="dk-count" data-count>0</span><span class="dk-target" data-target></span></div>
+                <button type="button" class="dk-bead-stage" aria-label="Count one recitation using the prayer beads" aria-describedby="dk-bead-help">
+                  <span class="dk-stage-halo" aria-hidden="true"></span>
+                  <svg class="dk-cord" aria-hidden="true" focusable="false"><path class="dk-cord-shadow"/><path class="dk-cord-main"/></svg>
+                  <span class="dk-bead-model" aria-hidden="true"></span>
+                </button>
+                <p class="dk-stage-help" id="dk-bead-help">Tap a bead or swipe sideways to count once.</p>
+                <button type="button" class="dk-studio-add" data-act="add">＋ Count one recitation</button>
+              </div>
+              <div class="dk-progress"></div><div class="dk-actions"></div>
+              <p class="dk-note">The 12-bead strand loops continuously; your digital count tracks the full session. Long inscriptions may be shortened on the beads; the full dhikr appears above.</p>
+            </div>
+          </section>
+          <p class="dk-footer">Personal counting goals are optional tracking tools, not new Sunnah prescriptions. Your two counters are saved independently on this browser when local storage is available.</p>
+        </section>
       </div>
     </main>
   </div>
