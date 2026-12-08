@@ -1,3 +1,4 @@
+
 /* Dhikr-only styles. The shared style.css remains responsible for the site shell.
    Override --dhikr-accent or --dhikr-surface in your shared theme if needed. */
 .dhikr-page {
@@ -134,3 +135,61 @@
 .dk-evidence-item .dk-arabic { font-size:1.2rem; margin:8px 0; text-align:right; }
 .dk-evidence-item .dk-source { display:inline-block; margin-top:9px; }
 @media(max-width:700px) { .dk-feeling-list { grid-template-columns:1fr; } }
+
+
+/* Refined emotion accordion — full-width, only one open at a time. */
+.dk-feeling-list { grid-template-columns: minmax(0,1fr); gap: 10px; }
+.dk-feeling-card { padding: 0; border-radius: 16px; overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+.dk-feeling-heading { list-style: none; cursor: pointer; margin: 0; min-height: 67px; padding: 12px clamp(15px,3vw,24px); gap: 14px; }
+.dk-feeling-heading::-webkit-details-marker { display: none; }
+.dk-feeling-heading::marker { content: ''; }
+.dk-feeling-heading:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: -3px; }
+.dk-feeling-name { font-weight: 650; font-size: 1.04rem; flex: 1; }
+.dk-feeling-chevron { width: 10px; height: 10px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: -5px 4px 0 8px; opacity: .65; transition: transform .25s; }
+.dk-feeling-card[open] > .dk-feeling-heading .dk-feeling-chevron { transform: rotate(225deg); margin-top: 5px; }
+.dk-feeling-card:hover, .dk-feeling-card[open] { border-color: color-mix(in srgb,var(--dk-accent) 45%,var(--dk-line)); }
+.dk-feeling-card[open] { box-shadow: 0 5px 22px color-mix(in srgb,currentColor 5%,transparent); }
+.dk-feeling-card[open] > .dk-feeling-heading { background: var(--dk-soft); }
+.dk-feeling-content { border-top: 1px solid var(--dk-line); padding: clamp(16px,4vw,32px); min-width: 0; }
+.dk-feeling-remembrance .dk-arabic { font-size: clamp(1.45rem,3.2vw,2.1rem); margin: 18px 0; text-align: center; }
+.dk-feeling-remembrance h4 { font-size: 1rem; }
+.dk-feeling-remembrance .dk-translit,.dk-feeling-remembrance .dk-meaning { font-size: .96rem; }
+.dk-feeling-remembrance + .dk-feeling-remembrance { margin-top: 24px; padding-top: 24px; }
+.dk-feeling-remembrance .dk-dua-buttons { margin-top: 16px; }
+.dk-feeling-remembrance .dk-btn { font-size: .82rem !important; }
+.dk-evidence { margin-top: 24px; }
+.dk-evidence-body { padding: clamp(14px,3vw,22px); }
+@media (prefers-reduced-motion:no-preference) {
+  .dk-feeling-card[open] > .dk-feeling-content { animation: dk-reveal .24s ease-out; }
+  @keyframes dk-reveal { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+}
+
+/* Soft porcelain / polished stone scene. The beads remain live DOM objects. */
+.dk-studio { --bead-hi:#f4fff2; --bead-mid:#8fc5a5; --bead-low:#3d806b; --bead-deep:#245849; --bead-ink:#173d30;
+  background: radial-gradient(ellipse at 50% 42%,#fffdf5 0%,#e9efe0 58%,#d4e2d3 100%);
+  color:#24483b; border:1px solid #c7d6c4; border-radius:26px; padding:22px 12px 24px; box-shadow:inset 0 1px 0 #fff; }
+.dk-studio[data-material=amber] { --bead-hi:#fff9df; --bead-mid:#e8bd77; --bead-low:#b47a3b; --bead-deep:#825023; --bead-ink:#633c20; }
+.dk-studio[data-material=onyx] { --bead-hi:#b7c7c8; --bead-mid:#687d82; --bead-low:#34494e; --bead-deep:#1e3037; --bead-ink:#fff8e7; }
+.dk-studio-top { color:#547463; }
+.dk-studio-dot { color:#7da78b; }
+.dk-studio-count { margin-top:15px; }
+.dk-bead-stage { width:min(100%,650px); height:auto; aspect-ratio:1.55; min-height:190px; margin:0 auto; isolation:isolate; }
+.dk-stage-halo { inset:5% 5% 3%; background:radial-gradient(ellipse,#fffef8a0,transparent 70%); }
+.dk-ground-shadow { position:absolute; left:12%; right:12%; bottom:9%; height:25%; border-radius:50%; background:radial-gradient(ellipse,#34574640 0%,#3457461d 40%,transparent 73%); filter:blur(9px); pointer-events:none; }
+.dk-cord-shadow { stroke:#796746; stroke-width:5; opacity:.6; }
+.dk-cord-main { stroke:#d5b47a; stroke-width:3; stroke-dasharray:none; }
+.dk-bead { background:
+  radial-gradient(ellipse at 29% 22%,#ffffffd9 0%,#ffffff56 9%,transparent 27%),
+  radial-gradient(ellipse at 76% 81%,#fff8 0%,transparent 29%),
+  radial-gradient(ellipse at 33% 27%,var(--bead-hi) 0%,var(--bead-mid) 44%,var(--bead-low) 79%,var(--bead-deep) 100%);
+  box-shadow:inset -2px -4px 9px #15392b29,inset 1px 2px 3px #fff8,0 5px 7px #274a3b40;
+  color:var(--bead-ink); }
+.dk-bead::after { inset:0; border:0; background:radial-gradient(ellipse at 74% 84%,#ffffff35,transparent 28%); pointer-events:none; }
+.dk-bead.is-front { box-shadow:0 0 0 2px #e9d5a4,0 0 0 5px #fff5d54d,inset -2px -4px 9px #15392b29,0 9px 13px #274a3b45; }
+.dk-bead-text { max-width:84%; max-height:80%; line-height:1.2; text-shadow:0 1px 1px #ffffff55; font-weight:650; }
+.dk-studio[data-material=onyx] .dk-bead-text { text-shadow:0 1px 2px #152a34a0; }
+.dk-stage-help { color:#4c6a58; }
+.dk-studio-add { background:#315e4b; color:#fff8e9 !important; box-shadow:0 3px 8px #264c3630; transition:transform .18s,background .18s; }
+.dk-studio-add:hover { background:#254c3b; }
+.dk-studio-add:active { transform:scale(.96); }
+@media (max-width:480px) { .dk-bead-stage { aspect-ratio:1.4; } .dk-studio { padding-inline:8px; } }
