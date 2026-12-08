@@ -1,4 +1,3 @@
-
 /* Sabr Academy Dhikr — no dependencies, no external data collection. */
 (() => {
   'use strict';
@@ -49,6 +48,11 @@
   common.hamd.ref='Quran 1:2 (opening words)'; common.hamd.url='https://quran.com/1/2';
   common.praise.context='A general remembrance of Allah; this is not a specific prescription for this feeling.';
   common.praise.ref='Sahih al-Bukhari 6405'; common.praise.url='https://sunnah.com/bukhari:6405';
+  // Native details grouping is also backed up for older browsers.
+  const emotionCards = $$('.dk-feeling-card');
+  emotionCards.forEach(card => card.addEventListener('toggle', () => {
+    if (card.open) emotionCards.forEach(other => { if (other !== card) other.open = false; });
+  }));
   const tabs = $$('[role=tab]');
   function selectTab(tab, focus = false) {
     tabs.forEach(t => { const active = t === tab; t.setAttribute('aria-selected',String(active)); t.tabIndex = active ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')).hidden = !active; });
@@ -156,41 +160,58 @@
      No CDN, GPU library or network request is needed. */
   function makeBeads(stage,add,getCount) {
     const N=12, step=Math.PI*2/N, model=$('.dk-bead-model',stage), svg=$('.dk-cord',stage), paths=$$('path',svg);
-    const beads=Array.from({length:N},()=>{const bead=el('span','dk-bead');const text=el('span','dk-bead-text');bead.append(text);model.append(bead);return {bead,text};});
-    let width=0,height=0,phase=0,frame=0,drag=null,suppressClick=false;
+    const beads=Array.from({length:N},()=>{
+      const bead=el('span','dk-bead'), text=el('span','dk-bead-text');
+      bead.append(text); model.append(bead); return {bead,text};
+    });
+    let width=0,height=0,phase=0, destination=0, lastCount=0,frame=0,drag=null,suppressClick=false,bounce=0;
     function project(a) {
-      const r=Math.min(width*.37,height*.67,260), depth=Math.sin(a)*r*.82, f=Math.max(400,width*1.15), scale=f/(f-depth);
-      return {x:width/2+Math.cos(a)*r*scale,y:height*.49+Math.sin(a)*r*.44*scale,depth,scale};
+      const r=Math.min(width*.36,height*.57), s=Math.sin(a), depth=s*r*.63;
+      const f=Math.max(340,width*1.22), scale=f/(f-depth);
+      return {x:width/2+Math.cos(a)*r*scale,y:height*.46+s*r*.57*scale-bounce*height*.027,depth,scale};
     }
     function paint() {
       if(!width||!height)return;
-      const diameter=Math.min(width*.143,height*.24,80);
+      const r=Math.min(width*.36,height*.57), diameter=Math.min(r*.40,height*.23,82);
       const points=Array.from({length:97},(_,i)=>project(i*Math.PI*2/96));
       const d=points.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')+' Z';
       paths.forEach(p=>p.setAttribute('d',d));
       const positions=beads.map((_,i)=>project(i*step+phase+Math.PI/2));
       const front=positions.reduce((best,p,i)=>p.depth>positions[best].depth?i:best,0);
       beads.forEach(({bead,text},i)=>{
-        const p=positions[i],size=diameter, length=Array.from(text.textContent).length;
-        bead.style.width=`${size}px`;bead.style.height=`${size}px`;
-        bead.style.transform=`translate3d(${p.x-size/2}px,${p.y-size/2}px,0) scale(${p.scale})`;
+        const p=positions[i],length=Array.from(text.textContent).length;
+        const near=Math.pow(Math.max(0,p.depth/(r*.63)),3), squash=bounce*near*.09;
+        bead.style.width=`${diameter}px`;bead.style.height=`${diameter}px`;
+        bead.style.transform=`translate3d(${p.x-diameter/2}px,${p.y-diameter/2}px,0) scale(${p.scale*(1+squash)},${p.scale*(1-squash*.65)})`;
         bead.style.zIndex=String(Math.round(p.depth+1000));
-        text.style.fontSize=`${Math.max(7,Math.min(size*.27,size*(length>20?.125:length>12?.16:.23)))}px`;
+        text.style.fontSize=`${Math.max(6,Math.min(diameter*.28,diameter*(length>20?.13:length>12?.18:.24)))}px`;
         bead.classList.toggle('is-front',i===front);
       });
     }
     function layout(){width=stage.clientWidth;height=stage.clientHeight;if(width&&height){svg.setAttribute('viewBox',`0 0 ${width} ${height}`);paint();}}
     if('ResizeObserver' in window)new ResizeObserver(layout).observe(stage);else window.addEventListener('resize',layout);
     function move(n,animate){
-      cancelAnimationFrame(frame); const target=-(n%N)*step; let delta=((target-phase+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
-      if(!animate||reduced.matches){phase=target;paint();return;}
-      const from=phase,start=performance.now();
-      function tick(now){const t=Math.min((now-start)/340,1);phase=from+delta*(1-Math.pow(1-t,3));paint();if(t<1)frame=requestAnimationFrame(tick);else{phase=target;paint();}}
+      cancelAnimationFrame(frame);
+      if(!animate||reduced.matches){lastCount=n;destination=phase=-(n%N)*step;bounce=0;paint();return;}
+      destination-=(n-lastCount)*step; lastCount=n;
+      const from=phase,delta=destination-from,start=performance.now();
+      function tick(now){
+        const t=Math.min((now-start)/440,1);
+        // A gentle spring: travel one bead, overshoot slightly, and settle.
+        const u=t-1,ease=1+2.12*u*u*u+1.12*u*u;
+        phase=from+delta*ease; bounce=Math.sin(Math.PI*t)*Math.exp(-1.2*t); paint();
+        if(t<1)frame=requestAnimationFrame(tick);else{phase=destination;bounce=0;paint();}
+      }
       frame=requestAnimationFrame(tick);
     }
     function inscribe(text){const chars=Array.from(text);const shortened=chars.length>32?chars.slice(0,30).join('').trim()+'…':text;beads.forEach(b=>{b.text.textContent=shortened;b.text.dir='auto';b.bead.title=text;});paint();}
-    stage.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;suppressClick=false;cancelAnimationFrame(frame);drag={id:e.pointerId,x:e.clientX,y:e.clientY,base:phase,active:false};try{stage.setPointerCapture(e.pointerId);}catch(_){} });
-    stage.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy))drag.active=true;if(drag.active&&!reduced.matches){phase=drag.base+dx/Math.max(width,1)*2.7;paint();}});
+    stage.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;suppressClick=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY,base:phase,active:false};try{stage.setPointerCapture(e.pointerId);}catch(_){} });
+    stage.addEventListener('pointermove',e=>{
+      if(!drag||e.pointerId!==drag.id)return;
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      if(!drag.active&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){drag.active=true;cancelAnimationFrame(frame);drag.base=phase;bounce=0;}
+      if(drag.active&&!reduced.matches){phase=drag.base+dx/Math.max(width,1)*1.7;paint();}
+    });
     stage.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;const swiped=drag.active&&Math.abs(dx)>=25&&Math.abs(dx)>Math.abs(dy);const moved=drag.active;drag=null;if(swiped){suppressClick=true;add();}else if(moved){suppressClick=true;move(getCount(),true);} });
     stage.addEventListener('pointercancel',()=>{drag=null;suppressClick=true;move(getCount(),true);});
     stage.addEventListener('click',e=>{if(suppressClick&&e.detail!==0){suppressClick=false;return;}suppressClick=false;add();});
