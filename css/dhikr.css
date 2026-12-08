@@ -1,1 +1,112 @@
 
+/* Dhikr-only styles. The shared style.css remains responsible for the site shell.
+   Override --dhikr-accent or --dhikr-surface in your shared theme if needed. */
+.dhikr-page {
+  --dk-accent: var(--dhikr-accent, var(--accent, var(--primary, #397b65)));
+  --dk-line: var(--dhikr-border, var(--border, color-mix(in srgb, currentColor 17%, transparent)));
+  --dk-surface: var(--dhikr-surface, var(--surface, color-mix(in srgb, currentColor 3%, transparent)));
+  --dk-soft: color-mix(in srgb, var(--dk-accent) 12%, transparent);
+  --dk-gold: #c6a46b;
+  --dk-radius: 20px;
+  max-width: 1040px;
+  color: inherit;
+  font: inherit;
+  line-height: 1.55;
+}
+.dhikr-page *, .dhikr-page *::before, .dhikr-page *::after { box-sizing: border-box; }
+.dhikr-page [hidden] { display: none !important; }
+.dhikr-page button, .dhikr-page input, .dhikr-page select { font: inherit; color: inherit; }
+.dhikr-page button { cursor: pointer; }
+.dhikr-page button:disabled { opacity: .45; cursor: not-allowed; }
+.dhikr-page :is(button, input, select, a, [tabindex]):focus-visible { outline: 3px solid var(--dk-accent); outline-offset: 4px; }
+.dhikr-page h2, .dhikr-page h3, .dhikr-page p { margin: 0; }
+.dhikr-page .section-intro { margin: 0 0 18px; }
+.dhikr-page .dk-arabic { font-family: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", "Segoe UI", serif; line-height: 1.9; font-weight: 500; overflow-wrap: anywhere; }
+.dk-verse { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: linear-gradient(120deg, var(--dk-soft), transparent 75%); padding: 22px; text-align: center; margin-bottom: 24px; }
+.dk-verse::before, .dk-verse::after { content: ''; position: absolute; z-index: -1; width: 130px; height: 130px; border: 1px solid var(--dk-line); transform: rotate(45deg); border-radius: 20px; }
+.dk-verse::before { top: -75px; left: -60px; }.dk-verse::after { bottom: -75px; right: -60px; }
+.dk-verse .dk-arabic { font-size: clamp(1.35rem, 4vw, 2.15rem); margin-bottom: 6px; }
+.dk-verse a, .dk-source { color: inherit; text-decoration: underline; text-underline-offset: 3px; font-size: .82rem; }
+.dk-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; padding: 6px; border: 1px solid var(--dk-line); border-radius: 17px; background: var(--dk-surface); margin-bottom: 24px; }
+.dk-tab { display: flex; align-items: center; justify-content: center; text-align: left; gap: 10px; min-height: 66px; padding: 10px 8px; border: 1px solid transparent; border-radius: 12px; background: transparent; font-weight: 650 !important; line-height: 1.25; }
+.dk-tab > span:first-child { font-size: 1.5rem; line-height: 1; }
+.dk-tab small { display: block; opacity: .75; font-size: .72rem; font-weight: 400; margin-top: 5px; }
+.dk-tab:hover, .dk-tab[aria-selected=true] { background: var(--dk-soft); border-color: color-mix(in srgb,var(--dk-accent) 55%,transparent); }
+.dk-panel { min-width: 0; }
+.dk-section-head { margin-bottom: 18px; }
+.dk-section-head h2 { font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.2; margin: 5px 0 7px; }
+.dk-section-head p:not(.dk-kicker) { opacity: .8; }
+.dk-kicker { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; opacity: .8; }
+.dk-emotions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,150px),1fr)); gap: 10px; margin-bottom: 22px; }
+.dk-emotion { display: flex; align-items: center; text-align: left; gap: 10px; padding: 13px 12px; min-height: 70px; border: 1px solid var(--dk-line); border-radius: 14px; background: var(--dk-surface); }
+.dk-emotion:hover, .dk-emotion[aria-pressed=true] { background: var(--dk-soft); border-color: color-mix(in srgb,var(--dk-accent) 70%,transparent); }
+.dk-emotion-mark { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 50%; background: var(--dk-soft); font-size: 1.15rem; }
+.dk-emotion strong { font-size: .9rem; }
+.dk-duas { display: grid; gap: 12px; }
+.dk-dua { border: 1px solid var(--dk-line); border-radius: var(--dk-radius); padding: clamp(17px, 4vw, 27px); background: var(--dk-surface); }
+.dk-dua h3 { font-size: 1.12rem; margin: 4px 0 13px; }
+.dk-dua .dk-arabic { font-size: clamp(1.35rem, 3.6vw, 2rem); padding: 14px 0; text-align: right; }
+.dk-translit { opacity: .86; font-style: italic; overflow-wrap: anywhere; }
+.dk-meaning { margin-top: 9px !important; overflow-wrap: anywhere; }
+.dk-context { margin-top: 15px !important; padding-top: 12px; border-top: 1px solid var(--dk-line); font-size: .9rem; opacity: .85; }
+.dk-dua-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+.dk-actions, .dk-dua-buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dk-btn { border: 1px solid var(--dk-line); padding: 9px 14px; border-radius: 11px; background: var(--dk-surface); font-size: .86rem !important; font-weight: 600 !important; min-height: 44px; }
+.dk-btn:hover { background: var(--dk-soft); border-color: var(--dk-accent); }
+.dk-note, .dk-footer { font-size: .8rem; opacity: .76; margin-top: 16px !important; }
+.dk-footer { padding-top: 15px; border-top: 1px solid var(--dk-line); margin-top: 26px !important; }
+.dk-counter-shell { border: 1px solid var(--dk-line); border-radius: var(--dk-radius); padding: clamp(14px,3vw,26px); background: var(--dk-surface); }
+.dk-settings { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 12px; }
+.dk-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: .85rem; font-weight: 600; }
+.dk-field :is(select,input) { width: 100%; min-height: 44px; border: 1px solid var(--dk-line); border-radius: 10px; padding: 9px 11px; background: var(--dk-surface); }
+.dk-field select option { background: Canvas; color: CanvasText; }
+.dk-custom-row { grid-column: 1 / -1; display: flex; gap: 8px; align-items: end; }
+.dk-custom-row .dk-field { flex: 1; }
+.dk-recite { text-align: center; margin: 20px 0 12px; min-height: 90px; }
+.dk-recite .dk-arabic { font-size: clamp(1.4rem,4vw,2.15rem); }
+.dk-recite .dk-meaning { font-size: .9rem; opacity: .84; }
+.dk-tally { --dk-progress: 0%; position: relative; isolation: isolate; display: grid; place-items: center; width: min(100%, 285px); aspect-ratio: 1; margin: 22px auto; padding: 12px; border: 1px solid var(--dk-line); border-radius: 50%; background: var(--dk-soft); touch-action: manipulation; transition: transform 120ms ease; }
+.dk-tally:active { transform: scale(.975); }
+.dk-tally-ring { position: absolute; inset: 9px; border-radius: 50%; background: conic-gradient(var(--dk-accent) var(--dk-progress),var(--dk-line) 0); mask: radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px)); }
+.dk-tally-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 100%; }
+.dk-count { font-size: clamp(2.65rem, 9vw, 4.8rem); line-height: 1.07; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.055em; overflow-wrap: anywhere; }
+.dk-target { font-size: .88rem; opacity: .8; }
+.dk-tap-label { margin-top: 13px; font-size: .83rem; font-weight: 650; }
+.dk-progress { margin-top: 16px; }
+.dk-progress-line { display: flex; justify-content: space-between; font-size: .8rem; gap: 8px; margin-bottom: 6px; }
+.dk-progress progress { width: 100%; height: 7px; accent-color: var(--dk-accent); display: block; }
+.dk-actions { justify-content: center; margin-top: 16px; }
+.dk-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* A self-contained, perspective-projected 3D ring with a continuous cord. */
+.dk-studio { --bead-hi: #c5edda; --bead-mid: #478f76; --bead-low: #123b34; --bead-deep: #071e1d; --bead-ink: #f8f2df; position: relative; isolation: isolate; overflow: hidden; border-radius: 23px; padding: 18px 12px 20px; color: #f4eee1; text-align: center; background: radial-gradient(ellipse at 50% 40%,#285247 0%,#142e2a 42%,#0a1c1b 78%); border: 1px solid #54756a; box-shadow: inset 0 1px 0 #ffffff19; }
+.dk-studio[data-material=amber] { --bead-hi:#ffedbf; --bead-mid:#bf8744; --bead-low:#70421e; --bead-deep:#351f12; --bead-ink:#fff5dd; }
+.dk-studio[data-material=onyx] { --bead-hi:#c0c7cf; --bead-mid:#58636b; --bead-low:#242c33; --bead-deep:#0c1117; --bead-ink:#fff3dc; }
+.dk-studio-top { display: flex; justify-content: space-between; padding: 0 8px; color: #e1cc9e; font-size: .64rem; letter-spacing: .2em; font-weight: 650; }
+.dk-studio-dot { color: #a5cdb5; }
+.dk-studio-count { display: flex; flex-direction: column; align-items: center; gap: 3px; margin-top: 10px; }
+.dk-studio-count .dk-count { font-size: clamp(2.4rem,7vw,3.7rem); }
+.dk-bead-stage { position: relative; display: block; width: 100%; height: clamp(205px,40vw,340px); padding: 0; border: 0; background: transparent; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab !important; }
+.dk-bead-stage:active { cursor: grabbing !important; }
+.dk-stage-halo { position: absolute; left: 10%; right: 10%; top: 22%; bottom: 0; background: radial-gradient(ellipse, #a2d5bc1b, transparent 67%); pointer-events: none; }
+.dk-cord, .dk-bead-model { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.dk-cord-shadow { stroke: #060f0e; stroke-width: 7; fill: none; stroke-linecap: round; }
+.dk-cord-main { stroke: #b99b65; stroke-width: 3; fill: none; stroke-linecap: round; stroke-dasharray: 2 1.5; }
+.dk-bead { position: absolute; left: 0; top: 0; display: grid; place-items: center; border-radius: 50%; will-change: transform; background: radial-gradient(circle at 29% 21%, #ffffffb5 0%,transparent 12%), radial-gradient(ellipse at 31% 25%,var(--bead-hi),var(--bead-mid) 34%,var(--bead-low) 72%,var(--bead-deep) 100%); box-shadow: inset -3px -5px 10px #0005, inset 1px 1px 3px #fff5, 0 7px 9px #0006; color: var(--bead-ink); }
+.dk-bead::after { content: ''; position: absolute; inset: 5%; border: 1px solid #ffffff23; border-radius: inherit; }
+.dk-bead.is-front { box-shadow: 0 0 0 2px #e4c58b,0 0 20px #e4c58b65,inset -3px -5px 10px #0005,0 9px 12px #0006; }
+.dk-bead-text { max-width: 83%; max-height: 75%; overflow: hidden; overflow-wrap: anywhere; line-height: 1.15; font-family: "Noto Naskh Arabic", "Amiri", "Segoe UI", serif; font-weight: 650; text-align: center; text-shadow: 0 1px 2px #000a; }
+.dk-stage-help { color: #dddcd0; font-size: .82rem; margin: 3px 0 13px !important; }
+.dk-studio-add { background: #e6c993; color: #172b26 !important; border: 0; min-height: 45px; padding: 10px 20px; border-radius: 999px; font-size: .87rem !important; font-weight: 700 !important; }
+.dk-studio-add:hover { background: #f4dca9; }
+@media (max-width: 560px) {
+  .dk-tabs { gap: 4px; padding: 4px; }
+  .dk-tab { flex-direction: column; gap: 6px; text-align: center; font-size: .82rem !important; min-height: 78px; }
+  .dk-tab small { font-size: .65rem; }
+  .dk-settings { grid-template-columns: 1fr 1fr; }
+  .dk-settings .dk-choice-field { grid-column: 1 / -1; }
+  .dk-emotions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dk-emotion { padding: 10px 8px; gap: 6px; }
+  .dk-emotion strong { font-size: .83rem; }
+  .dk-counter-shell { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .dhikr-page *, .dhikr-page *::before, .dhikr-page *::after { transition: none !important; animation: none !important; } }
