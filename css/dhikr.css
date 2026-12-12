@@ -224,3 +224,10 @@
 .dk-silk-light { stop-color: var(--bead-mid); }
 .dk-tassel-fringe { stroke: var(--bead-hi); }
 @media(max-width:480px) { .dk-bead-stage { aspect-ratio: 1.27; min-height: 190px; } }
+
+
+/* Longer off-frame tasbih layout: keep everything else the same, just widen the strand. */
+.dk-bead-stage { width:min(100%,720px); aspect-ratio: 2.08; min-height: 220px; overflow: hidden; }
+.dk-stage-halo { background: radial-gradient(ellipse at 47% 48%, #8ba58716, transparent 69%); }
+.dk-ground-shadow { left: 8%; right: 7%; bottom: 13%; height: 28%; opacity: .52; }
+@media(max-width:480px) { .dk-bead-stage { aspect-ratio: 1.72; min-height: 205px; } }
