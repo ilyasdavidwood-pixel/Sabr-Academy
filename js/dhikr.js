@@ -189,19 +189,19 @@
     <path d="M-5 47.5H5" stroke="#fff1ce" stroke-width=".7" opacity=".7"/>`;
     svg.append(ornament);
     const curves=[
-      [[166,276],[122,264],[85,185],[123,113]],
-      [[123,113],[165,32],[285,25],[371,59]],
-      [[371,59],[461,94],[449,170],[376,218]],
-      [[376,218],[306,263],[216,295],[166,276]]
+      [[146,268],[38,252],[-42,168],[82,92]],
+      [[82,92],[202,8],[454,18],[626,78]],
+      [[626,78],[786,132],[778,262],[552,294]],
+      [[552,294],[404,318],[244,308],[146,268]]
     ];
     let shown=0,target=0,motion=null,preview=0,frame=0,drag=null,suppressClick=false;
     function project(a) {
-      // A gently tilted teardrop rather than a rigid circular bracelet.
+      // A long, draped strand that runs partly out of frame, like a real tasbih laid on a surface.
       const f=Math.min(3.999999999,a/TAU*4), j=Math.floor(f), t=f-j, u=1-t;
       const c=curves[j], coord=k=>u*u*u*c[0][k]+3*u*u*t*c[1][k]+3*u*t*t*c[2][k]+t*t*t*c[3][k];
-      const x=coord(0),y=coord(1), fit=Math.min(width/500,height/365);
-      const depth=(y-155)*fit*.42, scale=1+(y-155)/155*.13;
-      return {x:width/2+(x-260)*fit,y:height/2+(y-195)*fit,depth,scale};
+      const x=coord(0),y=coord(1), fit=Math.min(width/720,height/340);
+      const depth=(y-165)*fit*.34, scale=1+(y-165)/165*.10;
+      return {x:width/2+(x-360)*fit,y:height/2+(y-170)*fit,depth,scale};
     }
     function buildTrack(){
       // Equal distances along the visible curved thread, not equal angles.
@@ -211,11 +211,11 @@
         if(prev)length+=Math.hypot(p.x-prev.x,p.y-prev.y);
         track.push({...p,distance:length});
       }
-      diameter=Math.min(82,length/SLOTS*.85/Math.max(...track.map(p=>p.scale)));
+      diameter=Math.min(78,length/SLOTS*.76/Math.max(...track.map(p=>p.scale)));
       const d=track.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')+' Z';
       paths.forEach(p=>p.setAttribute('d',d));
-      const anchor=track[0],fit=Math.min(width/500,height/365);
-      ornament.setAttribute('transform',`translate(${anchor.x},${anchor.y}) scale(${fit*.84}) rotate(32)`);
+      const anchor=track[0],fit=Math.min(width/720,height/340);
+      ornament.setAttribute('transform',`translate(${anchor.x},${anchor.y}) scale(${fit*.88}) rotate(22)`);
     }
     function point(slot){
       const dist=wrap(slot,SLOTS)/SLOTS*length;
