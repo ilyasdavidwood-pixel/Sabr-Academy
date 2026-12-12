@@ -193,10 +193,10 @@
     // Only the left-hand bend is in shot. Both arms of the same continuous
     // cord leave the right edge; its far end lives outside the viewport.
     const curves=[
-      [[.24,.67],[.10,.59],[.10,.29],[.27,.25]],
-      [[.27,.25],[.59,.12],[1.24,.22],[1.64,.27]],
-      [[1.64,.27],[2.04,.32],[2.06,.73],[1.64,.76]],
-      [[1.64,.76],[1.20,.82],[.58,.85],[.24,.67]]
+      [[.18,.72],[.03,.67],[.02,.42],[.20,.28]],
+      [[.20,.28],[.46,.06],[1.00,.10],[1.56,.24]],
+      [[1.56,.24],[1.95,.35],[1.93,.92],[1.24,.84]],
+      [[1.24,.84],[.76,.77],[.34,.89],[.18,.72]]
     ];
     let shown=0,target=0,motion=null,preview=0,frame=0,drag=null,suppressClick=false;
     function project(a) {
@@ -228,6 +228,7 @@
       return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,depth:a.depth+(b.depth-a.depth)*t,scale:a.scale+(b.scale-a.scale)*t};
     }
     // A gap circulates around the strand as adjacent beads are pulled into it.
+    // Off-screen motion stays visually calm: no whole-strand tug or shake.
     // Bead identities return to their initial slots after N*(N+1) counts.
     function slotsAt(n){
       const slots=[-1,...Array.from({length:N},(_,i)=>i)];let gap=0;
@@ -242,11 +243,9 @@
       const moving=motion || (preview>0?{dir:1,progress:preview}:null);
       const from=moving?wrap(gap+moving.dir,SLOTS):-1;
       const highlighted=moving?slots[from]:slots[wrap(gap+(shown>0?-1:1),SLOTS)];
-      const hiddenPull=moving && [point(gap),point(from)].every(p=>p.x>width+diameter*.55);
-      const tug=hiddenPull ? -moving.dir*.22*Math.sin(Math.PI*moving.progress) : 0;
       slots.forEach((id,slot)=>{
         if(id<0)return;
-        const p=point(slot===from?gap+moving.dir*(1-moving.progress):slot+tug);
+        const p=point(slot===from?gap+moving.dir*(1-moving.progress):slot);
         const {bead,text}=beads[id],chars=Array.from(text.textContent).length;
         bead.style.width=`${diameter}px`;bead.style.height=`${diameter}px`;
         bead.style.transform=`translate3d(${p.x-diameter/2}px,${p.y-diameter/2}px,0) scale(${p.scale})`;
