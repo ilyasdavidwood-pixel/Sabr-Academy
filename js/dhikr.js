@@ -158,7 +158,9 @@
   /* A fixed, perspective-projected thread with one free bead-sized space.
      Each recitation pulls exactly one physical bead along the thread. */
   function makeBeads(stage,add,getCount) {
-    const N=12, SLOTS=N+1, CYCLE=N*SLOTS, TAU=2*Math.PI;
+    const N=24, SLOTS=N+1, CYCLE=N*SLOTS, TAU=2*Math.PI;
+    const note=stage.closest('[data-counter]')?.querySelector('.dk-note');
+    if(note)note.textContent=note.textContent.replace('12-bead','24-bead');
     const model=$('.dk-bead-model',stage), svg=$('.dk-cord',stage), paths=$$('path',svg);
     const beads=Array.from({length:N},(_,i)=>{
       const bead=el('span','dk-bead'), text=el('span','dk-bead-text');
@@ -188,20 +190,21 @@
     <rect x="-7" y="45" width="14" height="7" rx="3" fill="url(#dk-tassel-gold)" stroke="#ab8249" stroke-width=".5"/>
     <path d="M-5 47.5H5" stroke="#fff1ce" stroke-width=".7" opacity=".7"/>`;
     svg.append(ornament);
+    // Only the left-hand bend is in shot. Both arms of the same continuous
+    // cord leave the right edge; its far end lives outside the viewport.
     const curves=[
-      [[146,268],[38,252],[-42,168],[82,92]],
-      [[82,92],[202,8],[454,18],[626,78]],
-      [[626,78],[786,132],[778,262],[552,294]],
-      [[552,294],[404,318],[244,308],[146,268]]
+      [[.24,.67],[.10,.59],[.10,.29],[.27,.25]],
+      [[.27,.25],[.59,.12],[1.24,.22],[1.64,.27]],
+      [[1.64,.27],[2.04,.32],[2.06,.73],[1.64,.76]],
+      [[1.64,.76],[1.20,.82],[.58,.85],[.24,.67]]
     ];
     let shown=0,target=0,motion=null,preview=0,frame=0,drag=null,suppressClick=false;
     function project(a) {
-      // A long, draped strand that runs partly out of frame, like a real tasbih laid on a surface.
       const f=Math.min(3.999999999,a/TAU*4), j=Math.floor(f), t=f-j, u=1-t;
       const c=curves[j], coord=k=>u*u*u*c[0][k]+3*u*u*t*c[1][k]+3*u*t*t*c[2][k]+t*t*t*c[3][k];
-      const x=coord(0),y=coord(1), fit=Math.min(width/720,height/340);
-      const depth=(y-165)*fit*.34, scale=1+(y-165)/165*.10;
-      return {x:width/2+(x-360)*fit,y:height/2+(y-170)*fit,depth,scale};
+      const x=coord(0),y=coord(1);
+      const depth=(y-.5)*height*.34, scale=1+(y-.5)*.20;
+      return {x:x*width,y:y*height,depth,scale};
     }
     function buildTrack(){
       // Equal distances along the visible curved thread, not equal angles.
@@ -211,11 +214,11 @@
         if(prev)length+=Math.hypot(p.x-prev.x,p.y-prev.y);
         track.push({...p,distance:length});
       }
-      diameter=Math.min(78,length/SLOTS*.76/Math.max(...track.map(p=>p.scale)));
+      diameter=Math.min(96,length/SLOTS*.88/Math.max(...track.map(p=>p.scale)),height*.28);
       const d=track.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')+' Z';
       paths.forEach(p=>p.setAttribute('d',d));
-      const anchor=track[0],fit=Math.min(width/720,height/340);
-      ornament.setAttribute('transform',`translate(${anchor.x},${anchor.y}) scale(${fit*.88}) rotate(22)`);
+      const anchor=track[0],fit=Math.min(width/600,height/355);
+      ornament.setAttribute('transform',`translate(${anchor.x},${anchor.y}) scale(${fit*.87}) rotate(40)`);
     }
     function point(slot){
       const dist=wrap(slot,SLOTS)/SLOTS*length;
@@ -239,9 +242,11 @@
       const moving=motion || (preview>0?{dir:1,progress:preview}:null);
       const from=moving?wrap(gap+moving.dir,SLOTS):-1;
       const highlighted=moving?slots[from]:slots[wrap(gap+(shown>0?-1:1),SLOTS)];
+      const hiddenPull=moving && [point(gap),point(from)].every(p=>p.x>width+diameter*.55);
+      const tug=hiddenPull ? -moving.dir*.22*Math.sin(Math.PI*moving.progress) : 0;
       slots.forEach((id,slot)=>{
         if(id<0)return;
-        const p=point(slot===from?gap+moving.dir*(1-moving.progress):slot);
+        const p=point(slot===from?gap+moving.dir*(1-moving.progress):slot+tug);
         const {bead,text}=beads[id],chars=Array.from(text.textContent).length;
         bead.style.width=`${diameter}px`;bead.style.height=`${diameter}px`;
         bead.style.transform=`translate3d(${p.x-diameter/2}px,${p.y-diameter/2}px,0) scale(${p.scale})`;
