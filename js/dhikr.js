@@ -158,7 +158,7 @@
   /* A fixed, perspective-projected thread with one free bead-sized space.
      Each recitation pulls exactly one physical bead along the thread. */
   function makeBeads(stage,add,getCount) {
-    const N=24, SLOTS=N+1, CYCLE=N*SLOTS, TAU=2*Math.PI;
+    const N=24, SLOTS=N+1, TAU=2*Math.PI;
     const note=stage.closest('[data-counter]')?.querySelector('.dk-note');
     if(note)note.textContent=note.textContent.replace('12-bead','24-bead');
     const model=$('.dk-bead-model',stage), svg=$('.dk-cord',stage), paths=$$('path',svg);
@@ -190,17 +190,22 @@
     <rect x="-7" y="45" width="14" height="7" rx="3" fill="url(#dk-tassel-gold)" stroke="#ab8249" stroke-width=".5"/>
     <path d="M-5 47.5H5" stroke="#fff1ce" stroke-width=".7" opacity=".7"/>`;
     svg.append(ornament);
-    // Only the left-hand bend is in shot. Both arms of the same continuous
-    // cord leave the right edge; its far end lives outside the viewport.
+    // An asymmetric, flowing strand, with two visibly curved arms.
+    // Its far half remains beyond the right edge of the stage.
     const curves=[
-      [[.18,.72],[.03,.67],[.02,.42],[.20,.28]],
-      [[.20,.28],[.46,.06],[1.00,.10],[1.56,.24]],
-      [[1.56,.24],[1.95,.35],[1.93,.92],[1.24,.84]],
-      [[1.24,.84],[.76,.77],[.34,.89],[.18,.72]]
+      [[.23,.67],[.08,.60],[.02,.39],[.12,.28]],
+      [[.12,.28],[.21,.13],[.32,.08],[.42,.17]],
+      [[.42,.17],[.52,.26],[.61,.41],[.76,.36]],
+      [[.76,.36],[.97,.29],[1.08,.04],[1.38,.13]],
+      [[1.38,.13],[1.82,.26],[1.95,.67],[1.68,.78]],
+      [[1.68,.78],[1.38,.90],[1.23,.63],[1.01,.62]],
+      [[1.01,.62],[.84,.61],[.77,.85],[.62,.83]],
+      [[.62,.83],[.47,.81],[.38,.74],[.23,.67]]
     ];
+    let activeSlots=[], phaseOffset=0;
     let shown=0,target=0,motion=null,preview=0,frame=0,drag=null,suppressClick=false;
     function project(a) {
-      const f=Math.min(3.999999999,a/TAU*4), j=Math.floor(f), t=f-j, u=1-t;
+      const f=Math.min(curves.length-1e-9,a/TAU*curves.length), j=Math.floor(f), t=f-j, u=1-t;
       const c=curves[j], coord=k=>u*u*u*c[0][k]+3*u*u*t*c[1][k]+3*u*t*t*c[2][k]+t*t*t*c[3][k];
       const x=coord(0),y=coord(1);
       const depth=(y-.5)*height*.34, scale=1+(y-.5)*.20;
@@ -214,7 +219,8 @@
         if(prev)length+=Math.hypot(p.x-prev.x,p.y-prev.y);
         track.push({...p,distance:length});
       }
-      diameter=Math.min(96,length/SLOTS*.88/Math.max(...track.map(p=>p.scale)),height*.28);
+      diameter=Math.min(96,length/SLOTS*.85/Math.max(...track.map(p=>p.scale)),height*.24);
+      buildVisibleCycle();
       const d=track.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')+' Z';
       paths.forEach(p=>p.setAttribute('d',d));
       const anchor=track[0],fit=Math.min(width/600,height/355);
@@ -227,22 +233,46 @@
       const a=track[lo],b=track[hi],t=(dist-a.distance)/(b.distance-a.distance||1);
       return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,depth:a.depth+(b.depth-a.depth)*t,scale:a.scale+(b.scale-a.scale)*t};
     }
-    // A gap circulates around the strand as adjacent beads are pulled into it.
-    // Off-screen motion stays visually calm: no whole-strand tug or shake.
-    // Bead identities return to their initial slots after N*(N+1) counts.
-    function slotsAt(n){
-      const slots=[-1,...Array.from({length:N},(_,i)=>i)];let gap=0;
-      for(let i=0;i<wrap(n,CYCLE);i++){
-        const next=(gap+1)%SLOTS;slots[gap]=slots[next];slots[next]=-1;gap=next;
+    // Find the visible run and one fully clipped buffer slot at each end.
+    // The gap jumps between those two invisible buffers, never across the
+    // hidden half of the loop. Every count animates a visible neighbour.
+    function buildVisibleCycle(){
+      const hidden=Array.from({length:SLOTS},(_,i)=>{
+        const p=point(i);return p.x-diameter*p.scale/2>=width-3;
+      });
+      const first=hidden.findIndex((v,i)=>v&&!hidden[(i+1)%SLOTS]);
+      if(first<0){activeSlots=Array.from({length:SLOTS},(_,i)=>i);phaseOffset=0;return;}
+      activeSlots=[first];
+      for(let k=1;k<SLOTS;k++){
+        const slot=wrap(first+k,SLOTS);activeSlots.push(slot);
+        if(hidden[slot])break;
       }
-      return {slots,gap};
+      phaseOffset=Math.max(0,Math.min(activeSlots.length-2,activeSlots.indexOf(0)));
+    }
+    function slotsAt(n){
+      const first=activeSlots[0], last=activeSlots[activeSlots.length-1];
+      // The offscreen beads retain their own positions and identities.
+      const slots=Array.from({length:SLOTS},(_,i)=>i===first?-1:(i<first?i:i-1));
+      let cursor=0;
+      const steps=activeSlots.length-1, cycle=steps*steps;
+      for(let i=0;i<wrap(n+phaseOffset,cycle);i++){
+        const gap=activeSlots[cursor], next=activeSlots[cursor+1];
+        slots[gap]=slots[next];slots[next]=-1;cursor++;
+        if(cursor===steps){slots[last]=slots[first];slots[first]=-1;cursor=0;}
+      }
+      return {slots,gap:activeSlots[cursor],cursor};
     }
     function paint(){
-      if(!width||!height||!track.length)return;
-      const {slots,gap}=slotsAt(shown);
+      if(!width||!height||!track.length||activeSlots.length<2)return;
+      let {slots,gap,cursor}=slotsAt(shown);
       const moving=motion || (preview>0?{dir:1,progress:preview}:null);
+      // Undo at the wrap point uses the opposite invisible buffer immediately.
+      if(moving?.dir===-1&&cursor===0){
+        const last=activeSlots[activeSlots.length-1];slots[gap]=slots[last];slots[last]=-1;gap=last;
+      }
       const from=moving?wrap(gap+moving.dir,SLOTS):-1;
-      const highlighted=moving?slots[from]:slots[wrap(gap+(shown>0?-1:1),SLOTS)];
+      let highlighted=moving?slots[from]:slots[wrap(gap+(shown>0?-1:1),SLOTS)];
+      if(!moving&&cursor===0)highlighted=slots[activeSlots[activeSlots.length-2]];
       slots.forEach((id,slot)=>{
         if(id<0)return;
         const p=point(slot===from?gap+moving.dir*(1-moving.progress):slot);
@@ -250,6 +280,8 @@
         bead.style.width=`${diameter}px`;bead.style.height=`${diameter}px`;
         bead.style.transform=`translate3d(${p.x-diameter/2}px,${p.y-diameter/2}px,0) scale(${p.scale})`;
         bead.style.zIndex=String(Math.round(p.depth+1000));
+        // Fade the final few clipped pixels so recycling cannot flash a shadow.
+        bead.style.opacity=String(Math.max(0,Math.min(1,(width-3-(p.x-diameter*p.scale/2))/9)));
         text.style.fontSize=`${Math.max(6,Math.min(diameter*.28,diameter*(chars>20?.13:chars>12?.18:.24)))}px`;
         bead.classList.toggle('is-front',id===highlighted);
       });
