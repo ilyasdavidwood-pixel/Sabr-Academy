@@ -226,8 +226,8 @@
 @media(max-width:480px) { .dk-bead-stage { aspect-ratio: 1.27; min-height: 190px; } }
 
 
-/* Longer off-frame tasbih layout: keep everything else the same, just widen the strand. */
-.dk-bead-stage { width:min(100%,720px); aspect-ratio: 2.08; min-height: 220px; overflow: hidden; }
-.dk-stage-halo { background: radial-gradient(ellipse at 47% 48%, #8ba58716, transparent 69%); }
-.dk-ground-shadow { left: 8%; right: 7%; bottom: 13%; height: 28%; opacity: .52; }
-@media(max-width:480px) { .dk-bead-stage { aspect-ratio: 1.72; min-height: 205px; } }
+/* Close-up of a long strand: the right-hand half is deliberately off-canvas. */
+.dk-bead-stage { width:calc(100% + 24px); max-width:none; margin-inline:-12px; aspect-ratio:1.85; min-height:240px; max-height:430px; overflow:hidden; }
+.dk-stage-halo { background:radial-gradient(ellipse at 43% 48%,#8ba58716,transparent 69%); }
+.dk-ground-shadow { left:8%; right:-20%; bottom:12%; height:34%; opacity:.52; }
+@media(max-width:480px) { .dk-bead-stage { width:calc(100% + 16px); margin-inline:-8px; aspect-ratio:1.37; min-height:220px; } }
