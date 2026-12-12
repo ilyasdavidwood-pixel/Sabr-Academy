@@ -237,3 +237,7 @@
 .dk-bead-stage { aspect-ratio: 1.68; min-height: 248px; }
 .dk-ground-shadow { left: 7%; right: -18%; bottom: 11%; height: 36%; opacity: .5; }
 @media(max-width:480px) { .dk-bead-stage { aspect-ratio: 1.26; min-height: 226px; } }
+
+/* Flowing close-up: space for the asymmetric curves, with the far half clipped. */
+.dk-bead-stage { aspect-ratio: 1.48; min-height: 260px; max-height: 460px; }
+@media(max-width:480px) { .dk-bead-stage { aspect-ratio: 1.16; min-height: 240px; } }
