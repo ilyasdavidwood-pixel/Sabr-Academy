@@ -231,3 +231,9 @@
 .dk-stage-halo { background:radial-gradient(ellipse at 43% 48%,#8ba58716,transparent 69%); }
 .dk-ground-shadow { left:8%; right:-20%; bottom:12%; height:34%; opacity:.52; }
 @media(max-width:480px) { .dk-bead-stage { width:calc(100% + 16px); margin-inline:-8px; aspect-ratio:1.37; min-height:220px; } }
+
+
+/* Slight refinement: more natural wave, less flat-horizontal. */
+.dk-bead-stage { aspect-ratio: 1.68; min-height: 248px; }
+.dk-ground-shadow { left: 7%; right: -18%; bottom: 11%; height: 36%; opacity: .5; }
+@media(max-width:480px) { .dk-bead-stage { aspect-ratio: 1.26; min-height: 226px; } }
