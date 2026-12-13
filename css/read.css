@@ -17,3 +17,8 @@
 .reciter-chevron{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;pointer-events:none;color:var(--gold)}
 #reciter-note{flex:0 1 auto}
 @media(max-width:550px){.reciter-bar{padding:10px;margin-bottom:18px;gap:7px}.reciter-control{flex:1 1 100%;gap:9px}.reciter-select-wrap select{font-size:16px}.reciter-control label{font-size:13px}#reciter-note{width:100%}}
+
+/* Forest-green tint for the external Quran.com reader, dark mode only. */
+html[data-theme="dark"] #quran-frame {
+  filter: sepia(70%) hue-rotate(80deg) saturate(120%) brightness(95%);
+}
