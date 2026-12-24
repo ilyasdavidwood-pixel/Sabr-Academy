@@ -69,3 +69,34 @@ html[data-theme="light"] #quran-frame{color-scheme:light;filter:sepia(20%) hue-r
 .reader-links{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .source-name{font-weight:500}
 @media(max-width:480px){.reader-foot{align-items:flex-start;flex-direction:column;gap:3px}.reader-links{justify-content:flex-start}}
+
+
+/* Tafsir reader dialog */
+#tafsir-dialog{
+  width:min(1040px,calc(100% - 40px));height:min(86vh,900px);
+  max-width:none;max-height:calc(100% - 40px);margin:auto;padding:0;
+  border:1px solid var(--line);border-radius:16px;
+  background:var(--card);color:var(--text);overflow:hidden;
+  box-shadow:0 24px 90px rgba(0,0,0,.48)
+}
+#tafsir-dialog:not([open]){display:none}
+#tafsir-dialog[open]{display:flex;flex-direction:column}
+#tafsir-dialog::backdrop{background:rgba(5,15,11,.76);backdrop-filter:blur(3px)}
+html:has(#tafsir-dialog[open]){overflow:hidden}
+.tafsir-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;border-bottom:1px solid var(--line);flex-shrink:0}
+.tafsir-dialog-heading{min-width:0}
+.tafsir-dialog-heading h2{margin:3px 0 0;overflow-wrap:anywhere}
+.tafsir-close{width:40px;min-width:40px;height:40px;font-size:18px;padding:0;line-height:1}
+.tafsir-dialog-content{flex:1;min-height:0;min-width:0;background:var(--field)}
+#tafsir-frame{display:block;width:100%;height:100%;border:0;background:var(--field)}
+html[data-theme="dark"] #tafsir-frame{color-scheme:dark;filter:sepia(75%) hue-rotate(80deg) saturate(120%) brightness(95%)}
+html[data-theme="light"] #tafsir-frame{color-scheme:light;filter:sepia(20%) hue-rotate(65deg) saturate(90%) brightness(98%)}
+.tafsir-dialog-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-shrink:0;padding:12px 22px;border-top:1px solid var(--line)}
+.tafsir-dialog-foot a{white-space:nowrap;color:var(--gold)}
+@media(max-width:620px){
+  #tafsir-dialog{width:calc(100% - 16px);height:calc(100% - 20px);max-height:calc(100% - 20px);border-radius:12px}
+  @supports(height:100dvh){#tafsir-dialog{height:calc(100dvh - 20px)}}
+  .tafsir-dialog-head{padding:12px 14px;gap:10px}
+  .tafsir-dialog-heading h2{font-size:20px}
+  .tafsir-dialog-foot{padding:10px 14px;gap:7px;align-items:flex-start;flex-direction:column}
+}
