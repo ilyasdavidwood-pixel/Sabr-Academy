@@ -131,7 +131,7 @@ const STORAGE_KEY = 'sabr-understand-v1';
 const $ = (id) => document.getElementById(id);
 const defaults = {
   surah: 1, ayah: 1, length: 5, mode: 'translation',
-  translation: '131', comparison: '20', wordByWord: false
+  translation: '131', wordByWord: false
 };
 const validInt = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
 const normalise = (value) => {
@@ -140,16 +140,13 @@ const normalise = (value) => {
   if (validInt(input.surah, 1, 114)) s.surah = input.surah;
   if (validInt(input.ayah, 1, surahs[s.surah - 1].count)) s.ayah = input.ayah;
   if ([1, 5, 10].includes(input.length)) s.length = input.length;
-  if (['translation', 'compare', 'tafsir'].includes(input.mode)) s.mode = input.mode;
+  if (['translation', 'tafsir'].includes(input.mode)) s.mode = input.mode;
   if (translationIds.has(input.translation)) s.translation = input.translation;
-  if (translationIds.has(input.comparison)) s.comparison = input.comparison;
-  if (s.translation === s.comparison) s.comparison = translations.find(([id]) => id !== s.translation)[0];
   s.wordByWord = input.wordByWord === true;
   return s;
 };
 const endOf = (s) => Math.min(surahs[s.surah - 1].count, s.ayah + (s.mode === 'tafsir' ? 1 : s.length) - 1);
-const keyOf = (s) => [s.surah, s.ayah, endOf(s), s.mode, s.translation,
-  s.mode === 'compare' ? s.comparison : '', s.wordByWord].join(':');
+const keyOf = (s) => [s.surah, s.ayah, endOf(s), s.mode, s.translation, s.wordByWord].join(':');
 let state = { ...defaults };
 let saved = [];
 let storageAvailable = true;
@@ -197,18 +194,6 @@ function populate(select, options) {
 }
 populate($('surah'), surahs.map(s => [s.id, `${s.id}. ${s.name} — ${s.arabic}`]));
 populate($('translation'), translations);
-populate($('comparison'), translations);
-
-function syncComparison() {
-  const primary = $('translation').value;
-  for (const option of $('comparison').options) {
-    option.disabled = option.value === primary;
-  }
-  if ($('comparison').value === primary) {
-    $('comparison').value = translations.find(([id]) => id !== primary)[0];
-  }
-}
-
 function syncSurah(reset = false) {
   const surah = surahs[Number($('surah').value) - 1];
   $('ayah').max = String(surah.count);
@@ -221,15 +206,13 @@ function syncForm() {
   $('ayah').value = String(state.ayah);
   $('length').value = String(state.length);
   $('translation').value = state.translation;
-  $('comparison').value = state.comparison;
   $('word-by-word').checked = state.wordByWord;
   syncSurah();
-  syncComparison();
   document.querySelectorAll('[data-mode]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.mode === state.mode));
   });
-  $('compare-field').hidden = state.mode !== 'compare';
   $('length-field').hidden = state.mode === 'tafsir';
+  $('ayah-fields').classList.toggle('single-field', state.mode === 'tafsir');
   $('tafsir-panel').hidden = state.mode !== 'tafsir';
 }
 
@@ -240,7 +223,6 @@ function formState(mode = state.mode) {
     length: Number($('length').value),
     mode,
     translation: $('translation').value,
-    comparison: $('comparison').value,
     wordByWord: $('word-by-word').checked
   });
 }
@@ -250,7 +232,6 @@ function formState(mode = state.mode) {
 function readerURL(s, theme) {
   const end = endOf(s);
   const ids = ['57', s.translation];
-  if (s.mode === 'compare') ids.push(s.comparison);
   const url = new URL('https://quran.com/embed/v1');
   url.search = new URLSearchParams({
     verses: `${s.surah}:${s.ayah}${end > s.ayah ? '-' + end : ''}`,
@@ -262,7 +243,8 @@ function readerURL(s, theme) {
     showTranslationName: 'true',
     audio: 'true',
     wbw: String(s.wordByWord),
-    tafsir: 'true',
+    wbwTransliteration: 'true',
+    tafsir: 'false',
     lessons: 'false',
     reflections: 'false',
     answers: 'false'
@@ -280,7 +262,7 @@ function loadReader(force = false) {
 }
 $('quran-frame').addEventListener('load', () => {
   // Cross-origin frames cannot be inspected here. Do not claim content loaded successfully.
-  $('load-status').textContent = 'If the reader is blank, use Open on Quran.com.';
+  $('load-status').textContent = 'Arabic and transliteration are supplied by Quran.com.';
 });
 
 function render() {
@@ -295,7 +277,7 @@ function render() {
   $('prev').disabled = state.surah === 1 && state.ayah === 1;
   $('next').disabled = state.surah === 114 && end === surah.count;
   const reader = new URL(`https://quran.com/${state.surah}/${state.ayah}`);
-  reader.searchParams.set('translations', [state.translation, ...(state.mode === 'compare' ? [state.comparison] : [])].join(','));
+  reader.searchParams.set('translations', ['57', state.translation].join(','));
   $('external').href = reader.href;
 
   const tafsirBase = `https://quran.com/${state.surah}%3A${state.ayah}/tafsirs/`;
@@ -339,10 +321,9 @@ $('surah').addEventListener('change', () => {
   commit(formState());
 });
 $('translation').addEventListener('change', () => {
-  syncComparison();
   if ($('passage-form').reportValidity()) commit(formState());
 });
-for (const id of ['length', 'comparison', 'word-by-word']) {
+for (const id of ['length', 'word-by-word']) {
   $(id).addEventListener('change', () => {
     if ($('passage-form').reportValidity()) commit(formState());
   });
@@ -378,9 +359,7 @@ function renderSaved() {
     title.textContent = `${surahs[item.surah - 1].name} · ${item.ayah}${end > item.ayah ? '–' + end : ''}`;
     const detail = document.createElement('small');
     const primary = translations.find(([id]) => id === item.translation)[1];
-    const secondary = translations.find(([id]) => id === item.comparison)[1];
-    detail.textContent = item.mode === 'tafsir' ? 'Tafsir' :
-      item.mode === 'compare' ? primary + ' / ' + secondary : primary;
+    detail.textContent = item.mode === 'tafsir' ? 'Tafsir' : primary;
     open.append(title, detail);
     open.addEventListener('click', () => {
       commit(item);
