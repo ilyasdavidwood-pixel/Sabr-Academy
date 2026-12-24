@@ -1,5 +1,9 @@
 'use strict';
 
+// Keep the reader scoped so shared site scripts cannot redeclare its variables.
+(function () {
+function initialiseUnderstand() {
+
 // Surah names and ayah counts only. Quran text and commentary remain on Quran.com.
 const raw = `Al-Fatihah|الفاتحة|7
 Al-Baqarah|البقرة|286
@@ -129,6 +133,10 @@ const translations = [
 const translationIds = new Set(translations.map(([id]) => id));
 const STORAGE_KEY = 'sabr-understand-v1';
 const $ = (id) => document.getElementById(id);
+// Accept both the initial and revised Understand HTML.
+const required = ['surah', 'ayah', 'length', 'translation', 'passage-form', 'quran-frame'];
+const missing = required.filter(id => !$(id));
+if (missing.length) throw new Error('Missing Understand page elements: ' + missing.join(', '));
 const defaults = {
   surah: 1, ayah: 1, length: 5, mode: 'translation',
   translation: '131', wordByWord: false
@@ -187,7 +195,7 @@ function persist() {
 function populate(select, options) {
   select.replaceChildren(...options.map(([value, label]) => {
     const option = document.createElement('option');
-    option.value = value;
+    option.value = String(value);
     option.textContent = label;
     return option;
   }));
@@ -195,7 +203,7 @@ function populate(select, options) {
 populate($('surah'), surahs.map(s => [s.id, `${s.id}. ${s.name} — ${s.arabic}`]));
 populate($('translation'), translations);
 function syncSurah(reset = false) {
-  const surah = surahs[Number($('surah').value) - 1];
+  const surah = surahs[Number($('surah').value) - 1] || surahs[0];
   $('ayah').max = String(surah.count);
   if (reset || Number($('ayah').value) > surah.count) $('ayah').value = '1';
   $('surah-count').textContent = `${surah.count} ayahs`;
@@ -209,10 +217,18 @@ function syncForm() {
   $('word-by-word').checked = state.wordByWord;
   syncSurah();
   document.querySelectorAll('[data-mode]').forEach(button => {
+    if (!['translation', 'tafsir'].includes(button.dataset.mode)) {
+      button.hidden = true;
+      return;
+    }
     button.setAttribute('aria-pressed', String(button.dataset.mode === state.mode));
   });
   $('length-field').hidden = state.mode === 'tafsir';
-  $('ayah-fields').classList.toggle('single-field', state.mode === 'tafsir');
+  const fields = $('ayah-fields') || $('length-field')?.parentElement;
+  if (fields) fields.classList.toggle('single-field', state.mode === 'tafsir');
+  // If an old page is still cached, hide its former comparison controls.
+  const oldCompare = $('compare-field');
+  if (oldCompare) oldCompare.hidden = true;
   $('tafsir-panel').hidden = state.mode !== 'tafsir';
 }
 
@@ -429,3 +445,21 @@ document.addEventListener('keydown', event => {
 });
 
 render();
+}
+
+function start() {
+  try {
+    initialiseUnderstand();
+  } catch (error) {
+    console.error('Sabr Academy Understand:', error);
+    const status = document.getElementById('load-status');
+    if (status) status.textContent = 'Reader controls could not load. Make sure both updated Understand files have been uploaded, then refresh.';
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', start, { once: true });
+} else {
+  start();
+}
+})();
