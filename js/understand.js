@@ -305,6 +305,67 @@ function render() {
   renderSaved();
 }
 
+// Progressive enhancement: the original source links still work if the dialog
+// is absent (for example, if an older HTML file is cached).
+function setupTafsirDialog() {
+  const dialog = $('tafsir-dialog');
+  const frame = $('tafsir-frame');
+  const close = $('tafsir-close');
+  const original = $('tafsir-original');
+  const title = $('tafsir-dialog-title');
+  const reference = $('tafsir-dialog-reference');
+  if (!dialog || !frame || !close || !original || !title || !reference ||
+      typeof dialog.showModal !== 'function') return;
+
+  const sources = [
+    ['tafsir-ibn-kathir', 'Ibn Kathir (Abridged)'],
+    ['tafsir-maarif', 'Ma’arif al-Qur’an'],
+    ['tafsir-tazkir', 'Tazkirul Quran']
+  ];
+  let opener = null;
+
+  for (const [id, name] of sources) {
+    const card = $(id);
+    if (!card) continue;
+    card.addEventListener('click', event => {
+      // Respect the browser's normal modified-click/open-in-new-tab behaviour.
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+          (event.button !== undefined && event.button !== 0)) return;
+      const url = card.href;
+      if (!url) return;
+      const surah = surahs[state.surah - 1];
+      title.textContent = name;
+      reference.textContent = `${surah.name} · Ayah ${state.ayah}`;
+      original.href = url;
+      frame.title = `${name} — ${surah.name} ${state.ayah}, Quran.com`;
+      opener = card;
+      // If the dialog is unavailable, let the original link navigate as before.
+      try {
+        dialog.showModal();
+      } catch {
+        return;
+      }
+      event.preventDefault();
+      frame.src = url;
+      close.focus();
+    });
+  }
+
+  close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+  // Native dialog handles Escape and keeps keyboard focus within the popup.
+  dialog.addEventListener('close', () => {
+    frame.src = 'about:blank';
+    if (opener) opener.focus();
+    opener = null;
+  });
+}
+
 function commit(next) {
   state = normalise(next);
   persist();
@@ -445,6 +506,7 @@ document.addEventListener('keydown', event => {
 });
 
 render();
+setupTafsirDialog();
 }
 
 function start() {
